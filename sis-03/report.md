@@ -24,66 +24,60 @@
 
 ## 2. Baseline — before any new AI exchange
 
-<!-- Written by you, without AI, before the first exchange of this SIS. Commit and push it
-     first (README §2). Reusing Week 05/06 work does not exempt you: this section is new. -->
-
 ### 2.1 Scope in my own words
 
-**Scope:** (write here)
+**Scope:** Check whether a candidate time window for a single campus room is available using mock booking data, with clear validation messages and a responsive mobile-friendly layout, without logins, backends, databases, external APIs, payments, or booking creation.
 
 ### 2.2 The acceptance criteria in my own words
 
 | AC | In my own words |
 | --- | --- |
-| AC1 | (write here) |
-| AC2 | (write here) |
-| AC3 | (write here) |
-| AC4 | (write here) |
-| AC5 | (write here) |
-| AC6 | (write here) |
+| AC1 | Times are whole minutes from `0` to `1440` (midnight), with `start` less than `end` and `start` strictly greater than `now`. |
+| AC2 | A requested slot can last at most `120` minutes; a `120`-minute slot is allowed, while `121` minutes or more is rejected. |
+| AC3 | If the room is currently blocked, every booking request must be rejected. |
+| AC4 | Any overlap with an existing booking is rejected, except when one slot ends at the exact minute another starts. |
+| AC5 | The UI clearly shows Available or Unavailable without modifying or adding to the existing bookings list. |
+| AC6 | Invalid inputs show clear, understandable feedback, and the layout works cleanly on narrow mobile screens. |
 
 ### 2.3 Likely failure points
 
-<!-- At least two. The brief's examples: endpoint overlap, starts-now. -->
-
 | # | Failure point | AC | How I will check it |
 | --- | --- | --- | --- |
-| 1 | (write here) | (write here) | (write here) |
-| 2 | (write here) | (write here) | (write here) |
+| 1 | Off-by-one comparison on touching intervals (`start == prev_end` or `end == next_start`) or on `start == now` | AC1, AC4 | Run T1 (`660-720` after `(600, 660)`) and T6 (`540-570` with `now = 540`) |
+| 2 | Duration boundary check uses `>` instead of `>=` or miscalculates `end - start` | AC2 | Run T4 (`720-840`, 120 min) and T5 (`720-841`, 121 min) |
+| 3 | Mutating `existing` or state arrays when checking or re-running availability checks | AC4, AC5 | Run T10 (multiple bookings) and T11 (same check twice) and verify `existing` stays unchanged |
 
 ### 2.4 The contract
 
 | Parameter | Meaning | Type and allowed values |
 | --- | --- | --- |
-| `start` | (write here) | (write here) |
-| `end` | (write here) | (write here) |
-| `now` | (write here) | (write here) |
-| `blocked` | (write here) | (write here) |
-| `existing` | (write here) | (write here) |
-| returns | (write here) | (write here) |
+| `start` | Requested start time in minutes after midnight | `int`; `0 <= start < end <= 1440` (and `start > now` for valid booking) |
+| `end` | Requested end time in minutes after midnight | `int`; `start < end <= 1440` |
+| `now` | Current time in minutes after midnight | `int`; `0 <= now <= 1439` |
+| `blocked` | Whether the room is currently blocked | `bool`; `True` or `False` |
+| `existing` | Collection of already booked time intervals | Iterable/sequence of `(start, end)` integer pairs; never mutated |
+| returns | Whether the candidate interval is valid and free | `bool`; `True` only if AC1-AC4 hold, `False` otherwise |
 
 ### 2.5 Initial assumptions and manual checks
 
 **Assumptions:**
 
-1. (write here)
-2. (write here)
+1. `now` is always a valid integer minute in `0..1439`, and interval bounds in valid inputs are integers in `0..1440`.
+2. Each interval `[a, b)` is half-open: it includes minute `a` and excludes minute `b`.
 
 **Checked manually:**
 
-- (write here)
+- Hand-calculated T1–T11 against `now = 540`, `blocked = False`, and `existing = [(600, 660)]` (with `[(600, 660), (700, 760)]` for T10).
 
 ## 3. Python v1 review
 
-<!-- One row per conditional branch in code/original/booking_v1.py (your language's v1 on
-     Path B). Quote the condition exactly. AC1-AC4 must all appear in the AC column. -->
-
 | Branch in v1 (quoted) | AC | Satisfies it? | Why |
 | --- | --- | --- | --- |
-| (write here) | (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) | (write here) |
+| `if blocked:` | AC3 | Yes | Immediately returns `False` when the room is blocked, rejecting every request regardless of time or existing slots. |
+| `if not (_is_int(start) and _is_int(end) and _is_int(now)):` | AC1 | Yes | Rejects non-integer inputs (including `bool` via `_is_int`) by returning `False` instead of allowing invalid minute values. |
+| `if not (0 <= start < end <= 1440 and start > now):` | AC1 | Yes | Enforces integer minute bounds `0` to `1440`, `start < end`, and strict `start > now`. |
+| `if end - start > 120:` | AC2 | Yes | Rejects durations over `120` minutes while allowing `120` (`end - start <= 120` passes). |
+| `if start < b and end > a:` | AC4 | Yes | Checks half-open overlap `[start, end)` vs `[a, b)`; intervals touching at `660` (`start == b` or `end == a`) do not satisfy both conditions and return `True` if no other overlap exists. |
 
 ## 4. Prototype v1 in Bolt.new
 
