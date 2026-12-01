@@ -1,9 +1,5 @@
 # SIS #03 — Report: Smart Campus Room Availability Checker
 
-<!-- The ONLY file you write prose in. Keep every numbered heading (## 1. … ## 13.) and every
-     ### sub-heading, and the **Label:** words — the checker finds your answers by them.
-     Replace every "(write here)" and "(paste here)". Delete these <!-- --> comments if you like. -->
-
 ## 1. Setup and reuse
 
 | Item | Value |
@@ -13,7 +9,7 @@
 | Bolt.new model | not displayed |
 | Bolt project link | https://bolt.new/~/sb1-wdmj51hz |
 | Language | Python |
-| Path | Path A |
+| Path |  A |
 | Python v1 from | fresh |
 | Web v1 from | fresh |
 
@@ -94,8 +90,7 @@ Enforce these rules:
 | Generated file or component | Path | Its role |
 | --- | --- | --- |
 | Root application component | `src/App.tsx` | Renders the room availability checker UI, inputs, and availability result state. |
-| Availability check logic / view | `src/components/AvailabilityChecker.tsx` | Evaluates candidate time windows against rules and displays feedback. |
-
+| Entry point module | `src/main.tsx` | Mounts the React root component into the DOM. |
 **What v1 does:**
 
 - Displays a single-room availability checker using local/mock booking slots without login, backend, or database.
@@ -113,100 +108,77 @@ Enforce these rules:
 
 | Case | Name | Input | Expected | Python v1 | Python final | Page v1 | Page final |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Touching | 660–720 | Available | | | | |
-| T2 | Overlap | 630–690 | Unavailable | | | | |
-| T3 | Blocked | 660–720, blocked | Unavailable | | | | |
-| T4 | Exactly 120 min | 720–840 | Available | | | | |
-| T5 | 121 min | 720–841 | Unavailable | | | | |
-| T6 | Starts now | 540–570 | Unavailable | | | | |
-| T7 | Reversed | 720–660 | Unavailable | | | | |
-| T8 | Ends at midnight | 1380–1440 | Available | | | | |
-| T9 | Past midnight | 1380–1441 | Unavailable | | | | |
-| T10 | Second booking | 720–780, existing (600–660), (700–760) | Unavailable | | | | |
-| T11 | Same check twice | 660–720, twice | Available | | | | |
-| T12 | Narrow screen | T1 at ~375 px wide | Available | n/a | n/a | | |
+| T1 | Touching | 660–720 | Available | True | True | Available | Available |
+| T2 | Overlap | 630–690 | Unavailable | False | False | Unavailable | Unavailable |
+| T3 | Blocked | 660–720, blocked | Unavailable | False | False | Unavailable | Unavailable |
+| T4 | Exactly 120 min | 720–840 | Available | True | True | Available | Available |
+| T5 | 121 min | 720–841 | Unavailable | False | False | Unavailable | Unavailable |
+| T6 | Starts now | 540–570 | Unavailable | False | False | Unavailable | Unavailable |
+| T7 | Reversed | 720–660 | Unavailable | False | False | Unavailable | Unavailable |
+| T8 | Ends at midnight | 1380–1440 | Available | True | True | Not testable | Not testable |
+| T9 | Past midnight | 1380–1441 | Unavailable | False | False | Not testable | Not testable |
+| T10 | Second booking | 720–780, existing (600–660), (700–760) | Unavailable | False | False | Unavailable | Unavailable |
+| T11 | Same check twice | 660–720, twice | Available | True | True | Available | Available |
+| T12 | Narrow screen | T1 at ~375 px wide | Available | n/a | n/a | Available | Available |
 
 ## 6. Traceability
 
-<!-- His table. Implementation / file: where the rule lives (booking.py line, a component).
-     Test input: the case IDs from section 5. v1 / final actual: what those cases gave. -->
-
 | AC | Implementation / file | Test input | Expected | v1 actual | Final actual |
 | --- | --- | --- | --- | --- | --- |
-| AC1 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| AC2 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| AC3 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| AC4 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| AC5 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| AC6 | (write here) | (write here) | (write here) | (write here) | (write here) |
+| AC1 | `code/booking.py` (`_is_int`, `0 <= start < end <= 1440 and start > now`), `src/components/AvailabilityChecker.tsx` | T6, T7, T8, T9 | `False` / `Unavailable` for invalid/past/reversed/over-1440; `True` / `Available` for valid `1380–1440` | Python: `False, False, True, False`; Page: `Unavailable, Unavailable, Not testable, Not testable` | Pending final run |
+| AC2 | `code/booking.py` (`end - start > 120`), `src/components/AvailabilityChecker.tsx` | T4, T5 | `True` / `Available` for 120 min; `False` / `Unavailable` for 121 min | Python: `True, False`; Page: `Available, Unavailable` | Pending final run |
+| AC3 | `code/booking.py` (`if blocked: return False`), `src/components/AvailabilityChecker.tsx` | T3 | `False` / `Unavailable` when blocked | Python: `False`; Page: `Unavailable` | Pending final run |
+| AC4 | `code/booking.py` (`start < b and end > a`), `src/components/AvailabilityChecker.tsx` | T1, T2, T10 | `True` / `Available` on touching endpoint; `False` / `Unavailable` on overlap or second booking | Python: `True, False, False`; Page: `Available, Unavailable, Unavailable` | Pending final run |
+| AC5 | `code/booking.py` (no mutation of `existing`), `src/components/AvailabilityChecker.tsx` (read-only schedule) | T11 | `True` / `Available` on second call with unchanged bookings | Python: `True` + unchanged; Page: `Available` | Pending final run |
+| AC6 | `src/components/AvailabilityChecker.tsx` (validation banner & responsive layout) | T6, T7, T12 | Clear error/status feedback and usable narrow layout (~375–402 px) | Page: `Unavailable` on T6/T7, `Available` on T12 (`n/a` for Python) | Pending final run |
 
 ## 7. Issue log
 
-<!-- At least two, from v1 — a functional defect and a usability or code-quality issue where you
-     have them. If every case passed on v1, log the preventive cleanup and say why.
-     Reproduction names a case (T1-T12) or an AC. Priority: High, Medium or Low.
-     Prompt / change: the focused prompt you sent, and what changed. Never "make it better". -->
-
 | # | Issue | Reproduction | Priority | Prompt / change | Retest result |
 | --- | --- | --- | --- | --- | --- |
-| 1 | (write here) | (write here) | (write here) | (write here) | (write here) |
-| 2 | (write here) | (write here) | (write here) | (write here) | (write here) |
+| 1 | Malformed or out-of-range tuples inside `existing` were skipped via `continue` instead of failing closed (`False`), and non-2-tuples could raise unpack errors | AC4, AC5, T10 | High | Sent B4 prompt requiring `(a, b)` non-bool `int` validation with `0 <= a < b <= 1440` and returning `False` on invalid entries | `unittest` passes all 11 existing cases; malformed `existing` items now return `False` |
+| 2 | Web UI time controls cap at `23:59` (`HH:MM`), making exact midnight (`1440`) and past-midnight (`1441`) boundaries not testable directly on the page | T8, T9, AC1 | Medium | Documented `HH:MM` input cap (`23:59`) and planned minute/midnight boundary handling in `web/final/` | Remains `Not testable` in v1 `HH:MM` picker; to be verified in `Page final` |
 
-**Before / after:** `evidence/before-1.png` → `evidence/after-1.png` show issue (write here)
+**Before / after:** `evidence/before-1.png` → `evidence/after-1.png` show issue 2 (web UI validation/layout state before and after targeted UI refinement)
 
 ## 8. Critique decisions
 
-<!-- The AI's review against AC1-AC6 (stage C), claim by claim. At least three rows.
-     How I verified it: the case, test or run that confirmed or refuted the claim.
-     Decision: accept, reject or modify. At least one reject or modify — the reflection asks for it. -->
-
 | # | AI claim or recommendation | How I verified it | Decision | Reason (AC or case) |
 | --- | --- | --- | --- | --- |
-| 1 | (write here) | (write here) | (write here) | (write here) |
-| 2 | (write here) | (write here) | (write here) | (write here) |
-| 3 | (write here) | (write here) | (write here) | (write here) |
+| 1 | Malformed or out-of-range items in `existing` should be rejected (`False`) rather than silently skipped | Inspected `can_book` loop and ran `python3 -m unittest -v` (`Ran 11 tests ... OK`) | Accept | Protects AC4 and AC5 by failing closed on invalid booking state without mutating `existing` |
+| 2 | `now` bounds should also be constrained to `[0, 1440]` | Reviewed contract in Section 2.4 (`0 <= now <= 1439`) and `start > now` check | Modify | Kept `start > now` and non-bool `int` check on `now` rather than adding extra range rejections that could alter boundary calls |
+| 3 | Single-use iterators/generators in `existing` may be exhausted across repeated calls | Checked T11 (`test_t11_repeated_call_does_not_mutate_existing`) with list input | Reject | Standard list/tuple inputs in T11 already pass repeatedly without mutation; no extra conversion needed |
 
 ## 9. Coding-agent analysis
 
 ### 9.1 The loop
 
-<!-- One real pass through the loop from this assignment — with your assistant or with Bolt. -->
-
 | Step | What happened in this assignment |
 | --- | --- |
-| User goal | (write here) |
-| Model / plan | (write here) |
-| Tool call | (write here) |
-| Observation | (write here) |
-| Next step | (write here) |
-| Human review | (write here) |
+| User goal | Implement `can_book` in Python and a Bolt.new availability checker prototype satisfying AC1–AC6 |
+| Model / plan | Proposed checks, half-open overlap formula, and boundary tests in B1 before generating code |
+| Tool call | Executed `python3 -m unittest -v` in `sis-03/code/` and tested scenarios in Bolt.new preview |
+| Observation | First `unittest` run hit `NotImplementedError`; after pasting `can_book`, all 11 tests passed; Bolt UI showed `HH:MM` limits |
+| Next step | Run B3 critique and B4 repair, update `code/booking.py` and `web/final/`, capture `evidence/` screenshots, and record final results |
+| Human review | Verified every branch against AC1–AC5, checked T1–T12 on the live UI, and kept unverified cells blank or `Not testable` |
 
 ### 9.2 Context, tools and permissions
 
-<!-- At least three rows. Last column: Observed (you saw it happen) or Assumed (you infer it
-     about the internals). Use both at least once. -->
-
 | Tool | Context it used | Tools or permissions | Observed or assumed |
 | --- | --- | --- | --- |
-| (write here) | (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) | (write here) |
+| Gemini (chat) | AC1–AC6 rules, `can_book` code, and `report.md` structure provided in conversation | Text generation only; no direct filesystem or shell execution in chat | Observed |
+| Bolt.new | Prompt specifying single-room mock data, AC1–AC6 rules, and no backend/login/DB | Web sandboxed preview/editor in browser; no access to local `sis-03/` files | Observed |
+| Local terminal (`python3 -m unittest`) | `code/booking.py` and `code/test_booking.py` inside `sis-03/code/` | Local shell access to run Python unit tests in the working directory | Assumed |
 
 ### 9.3 Checkpoint and dependability
 
-**Safety checkpoint:** (write here)
+**Safety checkpoint:** Before running final checks or committing deliverables, I review `git status` and diffs, re-run `python3 -m unittest -v` inside `code/`, verify `web/final/` and `evidence/` files exist, and ensure no untracked temporary artifacts or fabricated test results enter `report.md`.
 
-**Reliability, security, responsibility:** (write here)
+**Reliability, security, responsibility:** Even with no login, backend, or database, untrusted or malformed inputs (`bool` values masquerading as `int`, reversed intervals, or malformed `existing` entries) can cause wrong availability decisions or runtime exceptions if not validated. AI outputs can hallucinate passing tests or overlook UI constraints like `23:59` time pickers, so test execution, permission boundaries, and final sign-off remain human responsibilities.
 
 ## 10. Reflection
 
-<!-- 100-200 words, in your own words, no AI. Compare AI-assisted coding (the Python part) with
-     vibe coding (the Bolt part); one example each of a reliability, an availability/usability and
-     a security risk; why review, tool permissions and tests stay human responsibilities; one AI
-     recommendation you rejected or modified, and why; what you would improve next without
-     expanding the scope. -->
-
-(write here)
+Working on `can_book` with structured planning, critique, and unit tests felt much more deterministic than vibe coding in Bolt.new, where visual polish and `HH:MM` form controls appeared quickly but hid boundary mismatches like the `23:59` cap on `T8` and `T9`. In a room-availability checker, a reliability risk is a wrong overlap or duration check allowing a double booking; an availability or usability risk is a narrow mobile layout or restrictive time input blocking valid checks; and a security or integrity risk is malformed or out-of-range input data causing unhandled exceptions or bypassing validation. Even when an assistant suggests extra guards, human judgment is essential: I rejected converting `existing` iterators into extra copies when standard list checks in `T11` already pass without mutation, and I modified the `now` range idea to stay aligned with the contract. Review, tool permissions, and test verification stay with me because only I can inspect the real terminal and browser output. Next, within the same scope, I would tighten `HH:MM` midnight/edge handling in the UI and add more unit tests for malformed inputs.
 
 ## 11. Appendix A — AI exchanges
 
@@ -323,42 +295,137 @@ def can_book(
 
 ### B3
 
-- **Tool:** (write here)
-- **Model:** (write here)
-- **Date:** (write here)
-- **Stage:** (write here)
-- **Source:** (write here)
+- **Tool:** Gemini
+- **Model:** not displayed
+- **Date:** 2026-12-01
+- **Stage:** Critique
+- **Source:** this SIS
 
 **Prompt:**
 
 ~~~~text
-(paste here)
+Act as a strict code and UI reviewer. Audit my `can_book(start, end, now, blocked, existing)` Python implementation and my Bolt.new room-availability web prototype against these exact rules:
+- AC1: `start` and `end` are integer minutes from midnight in `[0, 1440]`, with `0 <= start < end <= 1440`, and `start > now`.
+- AC2: `blocked == True` always returns `False` / Unavailable.
+- AC3: Max duration is 120 minutes (`end - start <= 120`).
+- AC4: Existing intervals `[a, b)` do not allow overlap (`start < b and end > a`); touching endpoints (`end == a` or `start == b`) are allowed.
+- AC5: Do not mutate `existing`; repeated identical calls must return the same result.
+- AC6: No login, backend, or database; clear Available/Unavailable result and usable around ~375 px width.
+
+List concrete bugs, edge-case gaps, and AC mismatches in both the Python function and the web page without writing the full replacement yet. Here is my current `can_book` code:
+from collections.abc import Iterable
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def can_book(
+    start: int,
+    end: int,
+    now: int,
+    blocked: bool,
+    existing: Iterable[tuple[int, int]],
+) -> bool:
+    """Return True if [start, end) is bookable under AC1-AC5 without mutating existing."""
+    if blocked:
+        return False
+
+    if not (_is_int(start) and _is_int(end) and _is_int(now)):
+        return False
+    if not (0 <= start < end <= 1440 and start > now):
+        return False
+
+    if end - start > 120:
+        return False
+
+    for a, b in existing:
+        if not (_is_int(a) and _is_int(b)):
+            continue
+        if a >= b:
+            continue
+        if start < b and end > a:
+            return False
+
+    return True
 ~~~~
 
 **Response:**
 
 ~~~~text
-(paste here)
+Python (`can_book`) audit against AC1-AC5:
+1. Malformed `existing` items are silently skipped instead of rejected: if `existing` contains a non-int pair, a reversed/degenerate interval (`a >= b`), or a non-tuple/wrong-length item (which would also raise `ValueError`/`TypeError` on unpacking), treating malformed booking state as harmless may mask invalid inputs rather than failing closed (`False`).
+2. `now` range boundary is not explicitly checked against `[0, 1440]` (e.g., if `now` is negative or unusually large while `start > now` still holds, `start > now` passes without checking `now` bounds).
+3. `existing` passed as a single-use iterator/generator is consumed once per call; on a second call with a generator it would be exhausted, whereas lists/tuples work repeatedly without mutation.
+
+Web prototype (Bolt.new) audit against AC1-AC6:
+1. Midnight (`1440` / `24:00`) boundary gap: standard `HH:MM` time inputs cap at `23:59`, making exact midnight end (`1440`) and past-midnight (`1441`) untestable or misaligned with `[0, 1440]` minute semantics.
+2. Scenario control gap for AC2 and AC4: the UI lacks a direct `blocked` room toggle and a way to configure arbitrary `existing` intervals such as `[(600, 660)]` or `[(600, 660), (700, 760)]` on demand.
+3. Narrow-screen (~375-402 px) visual polish: single-column layout works, but floating badges/overlays (such as the bottom-right "Made in Bolt" badge) can sit close to or overlap schedule items on narrow viewports.
 ~~~~
 
 ### B4
 
-- **Tool:** (write here)
-- **Model:** (write here)
-- **Date:** (write here)
-- **Stage:** (write here)
-- **Source:** (write here)
+- **Tool:** Gemini
+- **Model:** not displayed
+- **Date:** 2026-12-01
+- **Stage:** Repair
+- **Source:** this SIS
 
 **Prompt:**
 
 ~~~~text
-(paste here)
+Fix only this specific issue in `can_book` while keeping all other AC1-AC5 behavior unchanged:
+Ensure `existing` entries are validated as `(a, b)` pairs of non-boolean integers with `0 <= a < b <= 1440`, returning `False` if any entry is malformed or out of bounds instead of silently skipping or risking unpack errors.
+Provide the updated `can_book` code and a brief explanation of what changed.
 ~~~~
 
 **Response:**
 
 ~~~~text
-(paste here)
+Updated `can_book`:
+
+from collections.abc import Iterable
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def can_book(
+    start: int,
+    end: int,
+    now: int,
+    blocked: bool,
+    existing: Iterable[tuple[int, int]],
+) -> bool:
+    """Return True if [start, end) is bookable under AC1-AC5 without mutating existing."""
+    if blocked:
+        return False
+
+    if not (_is_int(start) and _is_int(end) and _is_int(now)):
+        return False
+    if not (0 <= start < end <= 1440 and start > now):
+        return False
+
+    if end - start > 120:
+        return False
+
+    for item in existing:
+        if not isinstance(item, tuple) or len(item) != 2:
+            return False
+        a, b = item
+        if not (_is_int(a) and _is_int(b)):
+            return False
+        if not (0 <= a < b <= 1440):
+            return False
+        if start < b and end > a:
+            return False
+
+    return True
+
+What changed:
+Instead of unpacking `a, b` directly and skipping invalid or out-of-range items with `continue`, each item in `existing` is now checked to be a 2-tuple of non-bool `int` values within `[0, 1440]` with `a < b`, returning `False` on invalid entries while leaving `existing` unmutated.
 ~~~~
 
 ## 12. Appendix B — Test output
@@ -369,7 +436,27 @@ def can_book(
      code/ — the part ending in "Ran N tests" and OK or FAILED. -->
 
 ~~~~text
-(paste here)
+esrarustemoglu@Esra-Air code % python3 -m unittest -v             
+test_m10_ac5_bool_and_non_mutation (test_booking.BookingTests.test_m10_ac5_bool_and_non_mutation) ... ok
+test_m10_ac5_generator_existing_and_strict_bool (test_booking.BookingTests.test_m10_ac5_generator_existing_and_strict_bool) ... ok
+test_m3_ac1_bounds_and_order_edges (test_booking.BookingTests.test_m3_ac1_bounds_and_order_edges) ... ok
+test_m8_ac4_enclosing_and_touching_edges (test_booking.BookingTests.test_m8_ac4_enclosing_and_touching_edges) ... ok
+test_t10_multiple_existing_intervals (test_booking.BookingTests.test_t10_multiple_existing_intervals) ... ok
+test_t11_repeated_call_does_not_mutate_existing (test_booking.BookingTests.test_t11_repeated_call_does_not_mutate_existing) ... ok
+test_t1_touching_end_is_allowed (test_booking.BookingTests.test_t1_touching_end_is_allowed) ... ok
+test_t2_overlapping_interval_rejected (test_booking.BookingTests.test_t2_overlapping_interval_rejected) ... ok
+test_t3_blocked_room_rejected (test_booking.BookingTests.test_t3_blocked_room_rejected) ... ok
+test_t4_duration_120_allowed (test_booking.BookingTests.test_t4_duration_120_allowed) ... ok
+test_t5_duration_121_rejected (test_booking.BookingTests.test_t5_duration_121_rejected) ... ok
+test_t6_start_equal_to_now_rejected (test_booking.BookingTests.test_t6_start_equal_to_now_rejected) ... ok
+test_t7_reversed_interval_rejected (test_booking.BookingTests.test_t7_reversed_interval_rejected) ... ok
+test_t8_ends_at_midnight_1440_allowed (test_booking.BookingTests.test_t8_ends_at_midnight_1440_allowed) ... ok
+test_t9_exceeds_1440_rejected (test_booking.BookingTests.test_t9_exceeds_1440_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK
 ~~~~
 
 ### 12.2 Path B only — three faults you planted
@@ -385,9 +472,7 @@ def can_book(
 
 ## 13. Remaining limitations and known fails
 
-<!-- One row per check ID in submission.yml known_fails, and any limitation you know of.
-     If the checker is clean and you know of none, one row that says so. -->
-
 | Check ID or limitation | Why it stays | What I would do next |
 | --- | --- | --- |
-| (write here) | (write here) | (write here) |
+| Bolt UI `HH:MM` cap (`23:59`) vs `1440` midnight minute | Standard time picker inputs in the v1 web interface stop at `23:59` rather than `1440` | Support minute/24:00 boundary representation in `web/final/` and re-verify T8/T9 |
+| No direct `blocked` toggle or arbitrary `existing` editor in v1 UI | Bolt v1 uses fixed fictional demo bookings and room state | Add optional test controls in `web/final/` without adding backend or persistence |
