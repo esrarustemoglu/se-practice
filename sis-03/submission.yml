@@ -13,8 +13,8 @@
 schema: 1
 assignment: "sis-03"            # do not edit
 
-student:
-  name:                         # as in the university register
+student: 
+  name:  "Rustemoglu Esra Zhibek"     # as in the university register
   student_id:                   # e.g. 00X000000
   group:                        # your group code, as in the timetable
   github:                       # username only, not a URL
