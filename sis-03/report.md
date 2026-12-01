@@ -6,21 +6,16 @@
 
 ## 1. Setup and reuse
 
-<!-- Model: the exact model with its version, as the tool shows it ("ChatGPT" is a tool, not a
-     model). If the tool does not show it, write: not displayed
-     Reuse: week-05 if code/original/booking_v1.py is your Week 05 v1, copied unedited;
-     week-06 if web/original/ is your Week 06 v1 export; fresh if you generated it for this SIS. -->
-
 | Item | Value |
 | --- | --- |
-| Coding assistant (tool) | (write here) |
-| Coding assistant model | (write here) |
-| Bolt.new model | (write here) |
-| Bolt project link | (write here) |
-| Language | (write here) |
-| Path | (write here) |
-| Python v1 from | (write here) |
-| Web v1 from | (write here) |
+| Coding assistant (tool) | Gemini |
+| Coding assistant model | not displayed |
+| Bolt.new model | not displayed |
+| Bolt project link | https://bolt.new/~/sb1-wdmj51hz |
+| Language | Python |
+| Path | Path A |
+| Python v1 from | fresh |
+| Web v1 from | fresh |
 
 ## 2. Baseline — before any new AI exchange
 
@@ -84,20 +79,27 @@
 **Prompt as sent:**
 
 ~~~~text
-(paste here)
-~~~~
+Build a single-page "Smart Campus Room Availability Checker" web app for one selected room using fictional in-memory booking data only.
+Do not add login, backend, or database. Do not add external APIs, payments, booking confirmation/creation, cleaning buffers, or 90-minute limits.
 
-<!-- Main generated files or components, with their path inside web/original/
-     (for example src/App.tsx). At least two. -->
+Enforce these rules:
+- AC1: Times are integer minutes after midnight (0 to 1440), with 0 <= start < end <= 1440 and start strictly greater than now.
+- AC2: Duration (end - start) must be <= 120 minutes (120 minutes is allowed; 121 minutes is rejected).
+- AC3: If the room is blocked, reject every request.
+- AC4: Reject overlap with any existing booking interval [a, b). Touching at an endpoint (e.g., ending at 660 when a booking starts at 660) does not overlap.
+- AC5: Show an unambiguous Available or Unavailable result without mutating or changing existing bookings.
+- AC6: Show clear validation feedback for invalid inputs and keep the layout usable on narrow screens (~375px wide).
+~~~~
 
 | Generated file or component | Path | Its role |
 | --- | --- | --- |
-| (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) |
+| Root application component | `src/App.tsx` | Renders the room availability checker UI, inputs, and availability result state. |
+| Availability check logic / view | `src/components/AvailabilityChecker.tsx` | Evaluates candidate time windows against rules and displays feedback. |
 
 **What v1 does:**
 
-- (write here)
+- Displays a single-room availability checker using local/mock booking slots without login, backend, or database.
+- Evaluates candidate start/end times and shows whether the slot is Available or Unavailable.
 
 ## 5. Test cases — executed on both artifacts
 
@@ -208,51 +210,115 @@
 
 ## 11. Appendix A — AI exchanges
 
-<!-- At least four. Complete prompts and complete responses, as text — never screenshots. Paste
-     each inside the ~~~~ block that follows its label.
-     Stage: Plan, Generate, Critique or Repair (the brief's A-D) — at least one of each.
-     Source: this SIS, week-05 or week-06. Reused exchanges keep their original date.
-     The Generate exchange for Python must contain your v1 exactly as it is in code/original/.
-     Add B5, B6 … if you ran more. -->
-
 ### B1
 
-- **Tool:** (write here)
-- **Model:** (write here)
-- **Date:** (write here)
-- **Stage:** (write here)
-- **Source:** (write here)
+- **Tool:** Gemini
+- **Model:** not displayed
+- **Date:** 2026-12-01
+- **Stage:** Plan
+- **Source:** this SIS
 
 **Prompt:**
 
 ~~~~text
-(paste here)
+Propose a short plan (checks, assumptions, boundary tests) for implementing `can_book(start, end, now, blocked, existing)` in Python using only the standard library under these rules:
+- AC1: integer minutes after midnight, 0 <= start < end <= 1440, and start > now.
+- AC2: duration (end - start) <= 120 (120 allowed, 121 rejected).
+- AC3: if blocked is True, return False.
+- AC4: reject overlap with any interval in existing (half-open [a, b)); touching at an endpoint (e.g. 660 == 660) does not overlap.
+- AC5: do not mutate `existing`; return True only if AC1-AC4 all hold, False otherwise.
 ~~~~
 
 **Response:**
 
 ~~~~text
-(paste here)
+### Assumptions
+
+* Types: start, end, and now are integers (or int instances; in Python bool is a subclass of int, so guard against isinstance(..., bool) if strict integer types are expected). blocked is a boolean (bool).
+* Existing intervals: existing is an iterable of (a, b) pairs representing half-open intervals [a, b) in minutes after midnight. Any iterable (list, tuple, generator) works without mutation if iterated once without mutating it or its elements.
+* Malformed or inverted existing intervals: If an interval in existing has a greater than or equal to b (empty or inverted), it contains no minutes and overlaps nothing, or can be treated as non-overlapping.
+* Return value on invalid inputs: Per AC5, invalid ranges or types return False rather than raising exceptions (unless strict type enforcement is desired—state this choice explicitly in code).
+
+### Checks & Evaluation Order
+
+1. Fast rejection flags (AC3): Check if blocked: first and return False.
+2. Type and range check (AC1):
+   - Verify start, end, and now are integers (and not booleans).
+   - Check 0 <= start < end <= 1440 and start > now. Return False if any fail.
+3. Duration check (AC2):
+   - Check end - start <= 120. Return False if greater than 120.
+4. Overlap check (AC4 & AC5):
+   - Iterate over (a, b) in existing without modifying existing.
+   - Two half-open intervals [start, end) and [a, b) overlap if and only if start < b and end > a (assuming a < b).
+   - Return False on the first overlap; return True after checking all intervals.
+
+### Boundary Tests
+
+* AC1 boundaries: start = 0, end = 1, now = -1; start = -1, end = 30, now = -10; start = 1439, end = 1440, now = 1438; start = 1440, end = 1441, now = 1439; start = 600, end = 600, now = 599; start = 600, end = 540, now = 500; start = 600, end = 630, now = 600.
+* AC2 boundaries: end - start == 120 (True) and end - start == 121 (False).
+* AC3 boundaries: blocked = True returns False.
+* AC4 boundaries: touching at 660 (True), 1-minute overlap (False), contained/containing intervals (False).
+* AC5 boundaries: list of tuples unchanged before/after call; generator/iterator supported.
 ~~~~
 
 ### B2
 
-- **Tool:** (write here)
-- **Model:** (write here)
-- **Date:** (write here)
-- **Stage:** (write here)
-- **Source:** (write here)
+- **Tool:** Gemini
+- **Model:** not displayed
+- **Date:** 2026-12-01
+- **Stage:** Generate
+- **Source:** this SIS
 
 **Prompt:**
 
 ~~~~text
-(paste here)
+This plan looks solid and covers the boundaries for AC1-AC5, including half-open interval overlap (`start < b and end > a`), the 120-minute cap, `blocked`, `start > now`, and non-mutation of `existing`.
+
+I approve this plan. Please generate `can_book(start, end, now, blocked, existing)` in Python using **only the standard library**.
 ~~~~
 
 **Response:**
 
 ~~~~text
-(paste here)
+from collections.abc import Iterable
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def can_book(
+    start: int,
+    end: int,
+    now: int,
+    blocked: bool,
+    existing: Iterable[tuple[int, int]],
+) -> bool:
+    """Return True if [start, end) is bookable under AC1-AC5 without mutating existing."""
+    # AC3: reject immediately if blocked
+    if blocked:
+        return False
+
+    # AC1: integer minutes after midnight, 0 <= start < end <= 1440, and start > now
+    if not (_is_int(start) and _is_int(end) and _is_int(now)):
+        return False
+    if not (0 <= start < end <= 1440 and start > now):
+        return False
+
+    # AC2: duration <= 120 minutes
+    if end - start > 120:
+        return False
+
+    # AC4 & AC5: half-open interval [start, end) must not overlap [a, b); do not mutate existing
+    for a, b in existing:
+        if not (_is_int(a) and _is_int(b)):
+            continue
+        if a >= b:
+            continue
+        if start < b and end > a:
+            return False
+
+    return True
 ~~~~
 
 ### B3
