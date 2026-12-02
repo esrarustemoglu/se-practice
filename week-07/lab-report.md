@@ -78,17 +78,64 @@ five columns.
 `Vitest`, followed by the case table from section 3:
 
 ```text
-(paste here)
+Generate tests for the existing booking function using Vitest. Use AC1–AC6 and the reviewed case table below.
+
+Import the real function used by the page. Keep its code unchanged. Use fixed time and fresh fixtures. Assert exact decisions and unchanged booking data.
+
+Return the test file, run command, and AC mapping. Flag unclear requirements. We will run the tests ourselves.
+
+| ID | Candidate / changed input | Expected | AC | Reason (in your words) |
+| --- | --- | --- | --- | --- |
+| T01 | 660–720 (touching after) | true | AC4 | The candidate starts at 660, where the 600–660 booking ends, so the intervals only touch at one point and do not overlap. |
+| T02 | 540–570 (starts now) | false | AC1 | Start time 540 equals `now` (540), so the slot is not strictly after the current time. |
+| T03 | 720–720 (zero duration) | false | AC1 | Start and end are both 720, so the interval has zero length and fails `start < end`. |
+| T04 | 750–720 (reversed) | false | AC1 | Start (750) is later than end (720), which is an invalid reversed interval. |
+| T05 | 1380–1441 (past day end) | false | AC1 | End time 1441 goes past the 1440-minute limit of a single day. |
+| T06 | 720–840 (120 minutes) | true | AC2 | Length is 840 − 720 = 120 minutes, which meets the 120-minute cap and is only rejected if strictly over 120. |
+| T07 | 720–841 (121 minutes) | false | AC2 | Length is 841 − 720 = 121 minutes, which exceeds the 120-minute limit by one minute. |
+| T08 | 570–600 (touching before) | true | AC4 | The candidate ends at 600, right where the 600–660 booking starts, so there is no overlap. |
+| T09 | 630–690 (partial overlap) | false | AC4 | The candidate starts at 630 inside 600–660 and runs until 690, overlapping the second half of the existing booking. |
+| T10 | 570–690 (contains booking) | false | AC4 | The candidate starts before 600 and ends after 660, completely enclosing the existing booking. |
+| T11 | 615–645 (inside booking) | false | AC4 | Both 615 and 645 fall inside 600–660, so the candidate lies completely inside the existing booking. |
+| T12 | 600–660 (identical interval) | false | AC4 | The candidate uses the exact same start and end minutes (600–660) as the existing booking. |
+| T13 | 660–720, blocked = true | false | AC3 | Even though 660–720 is free and valid on time, the room is marked `blocked = true`, which blocks any booking. |
+| T14 | 630–690, bookings = [] | true | AC4 | With no existing bookings in the list, 630–690 has no conflict and fits within AC1 and AC2. |
+| AC5 | an Available request — the bookings after the call equal the bookings before | true, data unchanged | AC5 | Checking an allowed slot must read the bookings array without mutating, sorting, or altering its items. |
+| X1 | 1320–1440, bookings = [] (exact end-of-day boundary) | true | AC1 | End time 1440 (24:00) is on the allowed day boundary (`1440` is valid, unlike `1441`), starts after `now` (540), and lasts 120 minutes. |
+| X2 | 620–680, bookings = [{ start: 600, end: 640 }, { start: 660, end: 700 }] (spans two bookings) | false | AC4 | The candidate starts inside the first booking (600–640) and ends inside the second booking (660–700), overlapping two entries at once. |
 ```
 
 **The assistant's answer: run command, AC mapping and any unclear requirements it flagged,
 pasted unedited.** Its test file goes to `suites/first/` and is not pasted here:
 
 ```text
-(paste here)
+### Run Command
+
+cd week-07/app
+npx vitest run
+(Or `npm test` once `"test": "vitest run"` is in `app/package.json`.)
+
+---
+
+### AC Mapping
+
+* AC1 (Interval bounds 0 <= start < end <= 1440 and start > now): Covered by T02 (start === now), T03 (start === end), T04 (start > end), T05 (end > 1440), and X1 (end === 1440 boundary).
+* AC2 (Max duration 120 minutes): Covered by T06 (120 minutes allowed) and T07 (121 minutes rejected).
+* AC3 (Blocked room rejected): Covered by T13 (blocked: true on an otherwise valid slot).
+* AC4 (Overlap & touching endpoints): Covered by T01 (touches after), T08 (touches before), T09 (partial overlap), T10 (contains), T11 (inside), T12 (identical), T14 (empty bookings), and X2 (spans two bookings).
+* AC5 (Available decision without mutating existing bookings): Covered by AC5 test comparing bookings before and after an true result.
+* AC6 (Responsive layout & validation feedback): UI/layout behavior cannot be verified inside unit tests of canBook alone and requires manual browser checks (Part 7).
+
+---
+
+### Flagged Unclear Requirements
+
+1. Invalid existing bookings: AC1–AC6 do not specify what canBook should do if bookings already contains an invalid interval (such as { start: 700, end: 650 }, start < 0, or end > 1440).
+2. Out-of-range now or negative start: AC1 states 0 <= start < end <= 1440 and start > now, but does not state whether now < 0, now >= 1440, or start < 0 should be explicitly guarded or left to start > now / start >= 0.
+3. UI behavior vs. pure function scope (AC5 & AC6): AC5 and AC6 describe visible UI state and responsiveness, whereas canBook only returns a boolean from pure numeric/boolean/array inputs.
 ```
 
-The first suite was saved to `suites/first/` **before** I changed anything in it: yes / no
+The first suite was saved to `suites/first/` **before** I changed anything in it: yes
 
 ---
 
