@@ -13,11 +13,11 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Project I continue (`week-06` = my Week 06 Bolt project, `starter` = the provided starter) | |
-| Bolt project link (or `not shared`, and why) | |
-| Assistant that generated the tests (tool) | |
-| Exact model (with its version, or `not displayed`) | |
-| Where I ran the tests (Bolt terminal / my computer / Codespace) | |
+| Project I continue (`week-06` = my Week 06 Bolt project, `starter` = the provided starter) | week-06 |
+| Bolt project link (or `not shared`, and why) | https://bolt.new/~/sb1-ckekbtrv |
+| Assistant that generated the tests (tool) | Gemini |
+| Exact model (with its version, or `not displayed`) |not displayed|
+| Where I ran the tests (Bolt terminal / my computer / Codespace) | Bolt terminal |
 | Vitest version (the `RUN  v…` line of a run) | |
 | Test command | |
 
@@ -29,16 +29,16 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| File and function (or "inside the page component") | |
-| Its inputs | |
-| What it returned | |
-| How the page used it | |
+| File and function (or "inside the page component") | src/utils/availability.ts -> checkAvailability (called in App.tsx inside useMemo) |
+| Its inputs | (room, startMin, endMin, currentTime) — a Room object (containing blocked and bookings) plus start, end, and current time in minutes |
+| What it returned |A CheckResult object ({ decision, reasons }, where decision is "available" or "unavailable" and reasons is string[]) |
+| How the page used it | Extracted result?.decision ?? "pending" to render <DecisionBadge/> and the confirmation banner, and passed result to <ReasonList/> to display failure reasons |
 
 **What I changed to extract `canBook`.** Say which file it now lives in, what you moved, and why
 the behaviour did not change. Also say which file of the page now calls it. 40 words or more.
 
 <!-- Write below this line -->
-
+I created src/booking.ts and moved the room availability decision logic from checkAvailability into a new canBook({ start, end, now, blocked, bookings }) function. I then updated src/App.tsx to import and call canBook while keeping the HH:MM-to-minutes conversion and validation messages in the page. The behaviour did not change because all existing conditions were copied intact without altering any logic.
 ---
 
 ## 3. Task 2 — the test plan
