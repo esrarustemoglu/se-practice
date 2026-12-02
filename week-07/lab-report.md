@@ -291,12 +291,11 @@ screenshot of each as `evidence/ui-1.png` … `evidence/ui-5.png`. Take **ui-4 a
 
 | # | Action | Expected observation | AC | What I observed | Pass / Fail / Not testable |
 | --- | --- | --- | --- | --- | --- |
-| U1 | Check 11:00–12:00, unblocked | Available, with the fixed sample booking | AC5 | | Pass / Fail / Not testable |
-| U2 | Enable blocked, then check again | Unavailable replaces the earlier result | AC3, AC5 | | Pass / Fail / Not testable |
-| U3 | Clear a required input and submit | Understandable validation feedback | AC6 | | Pass / Fail / Not testable |
-| U4 | Use a narrow (phone) width | Controls and result remain usable | AC6 | | Pass / Fail / Not testable |
-| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | | Pass / Fail / Not testable |
-
+| U1 | Check 11:00–12:00, unblocked | Available, with the fixed sample booking | AC5 | Checked `11:00–12:00` with `now = 540` (09:00) and room `A101` Open; the status displayed `Available` ("A101 is available from 11:00 to 12:00. Existing bookings are unchanged.") while `CS 201 Lecture` (`10:00–11:00`) and `Faculty Meeting` (`13:00–14:00`) remained listed (`evidence/ui-1.png`)[cite: 2]. | Pass |
+| U2 | Enable blocked, then check again | Unavailable replaces the earlier result | AC3, AC5 | The UI provides no toggle or interactive control to set `blocked = true` on the active room (`room.blocked` is read-only from `sampleRooms`, and blocked rooms in the room dropdown have `disabled={r.blocked}`) (`evidence/ui-2.png`). | Not testable |
+| U3 | Clear a required input and submit | Understandable validation feedback | AC6 | Cleared the `Start time` / `End time` input; because `timeToMinutes` returns `null` when empty, `result` becomes `null` and the `Available`/`Unavailable` badge disappears silently with no validation message shown (`evidence/ui-3.png`). | Fail |
+| U4 | Use a narrow (phone) width | Controls and result remain usable | AC6 | Opened the page in mobile device emulation at portrait phone width (`402 × 874`); the room selector, time inputs, current-time input, and `Available` badge remained readable and usable without horizontal clipping (`evidence/ui-4.png`)[cite: 3]. | Pass |
+| U5 | Repeat the checks on the same data | Existing bookings remain unchanged | AC5 | Ran additional availability checks (`10:00–11:00` and `23:59–11:00` at `now = 540`) on the same room state; `A101 · existing bookings` remained completely unchanged (`10:00–11:00` and `13:00–14:00`) (`evidence/ui-5.png`)[cite: 4, 5]. | Pass |
 ---
 
 ## 9. Comparison and what still fails
