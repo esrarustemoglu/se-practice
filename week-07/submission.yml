@@ -1,0 +1,47 @@
+schema: 1
+week: "07"
+
+student:
+  name: "Rustemoglu Esra Zhibek"
+  student_id: "24B030312"      # as in KBTU records, e.g. 00X000000
+  github: "esrarustemoglu"  # your GitHub username, the one that owns the repo
+
+assistant:
+  tool: "Gemini, Bolt.new"     # e.g. Bolt.new, ChatGPT, Claude, Copilot
+  model: "not displayed"          # exact model with its version, or: not displayed
+
+project:
+  baseline: "week-06"             # week-06 | starter
+  bolt_url: "https://bolt.new/~/sb1-ckekbtrv"          # share link of your Bolt project, or: not-shared
+  vitest: "5.1.2"                 # confirmed from RUN v5.1.2
+
+counts:
+  tests_first: 17
+  tests_final: 17
+  first_run_failed: 9
+  review_decisions: 3
+  mutants_detected: 3
+
+checker:
+  # Update these to match your LAST `python3 tests/check_suite.py` run at `commit`.
+  # Currently reflecting your latest run (30 pass, 3 fail, 0 error):
+  pass: 30
+  fail: 3
+  error: 0
+  commit: "5a9d1d2"      # output of: git rev-parse --short HEAD
+  known_fails: [A5, S10, L6]      # match every FAIL/ERROR ID from that run and explain in §9.1
+
+assumptions:
+  # Set based on what your canBook returns for existing {start: 700, end: 650} with request 660-720:
+  invalid_existing_booking: returns-true   # returns-true | returns-false | throws
+
+review_findings:
+  - "T02, T05, T07: first run failed on boundary/duration cases because src/booking.ts lacked start > now, end <= 1440, and duration <= 120 checks"
+  - "T01, T08, M2: touching intervals (660-720 and 570-600) must be allowed and catch mutant M2 when touching endpoints are treated as overlaps"
+  - "T13, M3: booking on a blocked room (660-720 with blocked true) must be rejected and catch mutant M3 when the blocked check is removed"
+
+honesty:
+  first_suite_unedited: no        # suites/first/ currently matches the final suite (S10)
+  outputs_unedited: yes           # set to no if any pasted run was edited or reconstructed
+  mutants_restored: yes           # all three M1-M3 changes reverted
+  ai_usage_disclosed: yes         # set to yes once AI_USAGE.md is complete
