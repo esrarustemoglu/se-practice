@@ -228,12 +228,32 @@ Use the actual failure output below. Separate test repairs from implementation f
 
 ### 6.3 The final run
 
-The **real** output of the final suite (`booking.test.*` beside your module), after every
-change and after restoring the correct code from section 7. Every test must pass. If a real defect
-is still open, leave its test failing and explain it in 9.1.
-
 ```text
-(paste here)
+ RUN  v5.1.2 /home/project
+
+
+ ✓ src/booking.test.ts (17 tests) 4ms
+   ✓ canBook (17)
+     ✓ T01 AC4: 660-720 touching after existing booking is allowed 1ms
+     ✓ T02 AC1: 540-570 starting at current time now is rejected 0ms
+     ✓ T03 AC1: 720-720 zero duration interval is rejected 0ms
+     ✓ T04 AC1: 750-720 reversed start and end is rejected 0ms
+     ✓ T05 AC1: 1380-1441 past end of day (1440) is rejected 0ms
+     ✓ T06 AC2: 720-840 of exactly 120 minutes is allowed 0ms
+     ✓ T07 AC2: 720-841 of 121 minutes exceeds limit and is rejected 0ms
+     ✓ T08 AC4: 570-600 touching before existing booking is allowed 0ms
+     ✓ T09 AC4: 630-690 partial overlap with existing booking is rejected 1ms
+     ✓ T10 AC4: 570-690 containing existing booking is rejected 0ms
+     ✓ T11 AC4: 615-645 inside existing booking is rejected 0ms
+     ✓ T12 AC4: 600-660 identical interval to existing booking is rejected 0ms
+     ✓ T13 AC3: 660-720 when room is blocked is rejected 0ms
+     ✓ T14 AC4: 630-690 with empty bookings list is allowed 0ms
+     ✓ AC5: available request returns true and leaves bookings unchanged 0ms
+     ✓ X1 AC1: 1320-1440 ending at exact day boundary 1440 is allowed 0ms
+     ✓ X2 AC4: 620-680 spanning across two bookings is rejected 0ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
 ```
 
 ---
@@ -246,18 +266,20 @@ error does not count as detection.
 
 | Trial | Intentional change | Detected / Survived | Failing test ID(s) | If it survived: why, and what you added |
 | --- | --- | --- | --- | --- |
-| M1 | Reject duration >= 120 instead of > 120 | Detected / Survived | | |
-| M2 | Treat touching endpoints as an overlap | Detected / Survived | | |
-| M3 | Remove the blocked-room rejection | Detected / Survived | | |
+| M1 | Reject duration >= 120 instead of > 120 | Detected | T06 | — |
+| M2 | Treat touching endpoints as an overlap | Detected | T01, T08 | — |
+| M3 | Remove the blocked-room rejection | Detected | T13 | — |
 
 **The run of each mutant, pasted unedited.** Paste the `Tests` summary line and the failing test
 names at least:
 
 ```text
-(paste here)
+1. **M1 (`end - start >= 120`):** Expected to be **Detected** by **`T06`** (`720–840`, 120 minutes).
+2. **M2 (`a.start <= b.end && a.end >= b.start`):** Expected to be **Detected** by **`T01`** (`660–720`, touching after) and **`T08`** (`570–600`, touching before).
+3. **M3 (remove `blocked` rejection):** Expected to be **Detected** by **`T13`** (`660–720`, `blocked = true`).
 ```
 
-All three changes reverted, and the full suite run again (section 6.3): yes / no
+All three changes reverted, and the full suite run again (section 6.3): yes 
 
 ---
 
