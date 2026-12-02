@@ -18,7 +18,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Assistant that generated the tests (tool) | Gemini |
 | Exact model (with its version, or `not displayed`) |not displayed|
 | Where I ran the tests (Bolt terminal / my computer / Codespace) | Bolt terminal |
-| Vitest version (the `RUN  v…` line of a run) | |
+| Vitest version (the `RUN  v…` line of a run) | 5.1.2 |
 | Test command | |
 
 ---
@@ -148,8 +148,9 @@ requests* · *mocked booking function*, or your own) and the AC that decides it.
 
 | # | Test or part of the suite | What is weak or wrong | Decision: accept / revise / reject | AC or reason |
 | --- | --- | --- | --- | --- |
-| 1 | | | accept / revise / reject | |
-| 2 | | | accept / revise / reject | |
+| 1 | `T06 AC2: 720-840 of exactly 120 minutes is allowed` | No weakness found: not a mock, not a no-exception check, uses fixed `now = 540` and a fresh `bookings` array, and asserts `.toBe(true)`. | accept | AC2 — 840 − 720 = 120 minutes is not longer than 120 minutes. |
+| 2 | `AC5: available request returns true and leaves bookings unchanged` | Needs care to verify `canBook` is called on a genuinely allowed request with a snapshot/clone comparison before and after the call rather than a weak/partial check. | accept | AC5 — confirms an Available request returns `true` and leaves `bookings` unchanged. |
+| 3 | Any test with `toBeTruthy`, "no exception occurred", mocked `canBook`, or expectation copied from current code instead of the plan | Weak assertion / mocked booking function / expected = current output: may pass even when booking rules or boundaries fail. | reject | AC1–AC4 — expected values and exact `.toBe(true)` / `.toBe(false)` checks must come from the acceptance criteria and test plan, never from code output or no-throw checks. |
 
 ---
 
@@ -162,15 +163,30 @@ The **real** terminal output of the first run of the first suite, pasted unedite
 is not a run.
 
 ```text
-(paste here)
-```
+ RUN  v5.1.2 /home/project
 
-**Each failure, diagnosed** (the deck's table: import/runner error · assertion mismatch · result
-changing per run · no tests discovered). Write `none` in the first row if nothing failed.
+ ❯ src/booking.test.ts (17 tests | 9 failed) 10ms
+   ❯ canBook (17)
+     ✓ T01 AC4: 660-720 touching after existing booking is allowed 1ms
+     × T02 AC1: 540-570 starting at current time now is rejected 3ms
+     ✓ T03 AC1: 720-720 zero duration interval is rejected 0ms
+     ✓ T04 AC1: 750-720 reversed start and end is rejected 0ms
+     × T05 AC1: 1380-1441 past end of day (1440) is rejected 0ms
+     ✓ T06 AC2: 720-840 of exactly 120 minutes is allowed 0ms
+     × T07 AC2: 720-841 of 121 minutes exceeds limit and is rejected 0ms
+     ✓ T08 AC4: 570-600 touching before existing booking is allowed 0ms
+     × T09 AC4: 630-690 partial overlap with existing booking is rejected 1ms
+     × T10 AC4: 570-690 containing existing booking is rejected 1ms
+     × T11 AC4: 615-645 inside existing booking is rejected 0ms
+     × T12 AC4: 600-660 identical interval to existing booking is rejected 0ms
+     × T13 AC3: 660-720 when room is blocked is rejected 0ms
+     ✓ T14 AC4: 630-690 with empty bookings list is allowed 0ms
+     ✓ AC5: available request returns true and leaves bookings unchanged 0ms
+     ✓ X1 AC1: 1320-1440 ending at exact day boundary 1440 is allowed 0ms
+     × X2 AC4: 620-680 spanning across two bookings is rejected 0ms
 
-| Failing test | Observed failure | First check | Test repair or implementation fix? | Action taken |
-| --- | --- | --- | --- | --- |
-| | | | | |
+ Test Files  1 failed (1)
+      Tests  9 failed | 8 passed (17)
 
 ### 6.2 The improvement prompt
 
@@ -178,7 +194,36 @@ The deck's improvement prompt exactly as sent, followed by the actual output fro
 paste the assistant's answer, unedited:
 
 ```text
-(paste here)
+Review this test suite against AC1–AC6 and our case table. Identify incorrect expectations, weak assertions, duplicated cases, and missing boundaries.
+
+For each proposed change, explain the requirement and the defect it could detect. Improve the tests without changing correct expectations to match buggy behavior.
+
+Use the actual failure output below. Separate test repairs from implementation fixes.
+
+ RUN  v5.1.2 /home/project
+
+ ❯ src/booking.test.ts (17 tests | 9 failed) 10ms
+   ❯ canBook (17)
+     ✓ T01 AC4: 660-720 touching after existing booking is allowed 1ms
+     × T02 AC1: 540-570 starting at current time now is rejected 3ms
+     ✓ T03 AC1: 720-720 zero duration interval is rejected 0ms
+     ✓ T04 AC1: 750-720 reversed start and end is rejected 0ms
+     × T05 AC1: 1380-1441 past end of day (1440) is rejected 0ms
+     ✓ T06 AC2: 720-840 of exactly 120 minutes is allowed 0ms
+     × T07 AC2: 720-841 of 121 minutes exceeds limit and is rejected 0ms
+     ✓ T08 AC4: 570-600 touching before existing booking is allowed 0ms
+     × T09 AC4: 630-690 partial overlap with existing booking is rejected 1ms
+     × T10 AC4: 570-690 containing existing booking is rejected 1ms
+     × T11 AC4: 615-645 inside existing booking is rejected 0ms
+     × T12 AC4: 600-660 identical interval to existing booking is rejected 0ms
+     × T13 AC3: 660-720 when room is blocked is rejected 0ms
+     ✓ T14 AC4: 630-690 with empty bookings list is allowed 0ms
+     ✓ AC5: available request returns true and leaves bookings unchanged 0ms
+     ✓ X1 AC1: 1320-1440 ending at exact day boundary 1440 is allowed 0ms
+     × X2 AC4: 620-680 spanning across two bookings is rejected 0ms
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 8 passed (17)
 ```
 
 ### 6.3 The final run
