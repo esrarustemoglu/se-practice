@@ -49,23 +49,23 @@ for every test. **The Expected column comes from AC1–AC4, never from the code.
 
 | ID | Candidate / changed input | Expected | AC | Reason (in your words) |
 | --- | --- | --- | --- | --- |
-| T01 | 660–720 (touching after) | true | AC4 | |
-| T02 | 540–570 (starts now) | false | AC1 | |
-| T03 | 720–720 (zero duration) | false | AC1 | |
-| T04 | 750–720 (reversed) | false | AC1 | |
-| T05 | 1380–1441 (past day end) | false | AC1 | |
-| T06 | 720–840 (120 minutes) | true | AC2 | |
-| T07 | 720–841 (121 minutes) | false | AC2 | |
-| T08 | 570–600 (touching before) | true | AC4 | |
-| T09 | 630–690 (partial overlap) | false | AC4 | |
-| T10 | 570–690 (contains booking) | false | AC4 | |
-| T11 | 615–645 (inside booking) | false | AC4 | |
-| T12 | 600–660 (identical interval) | false | AC4 | |
-| T13 | 660–720, blocked = true | false | AC3 | |
-| T14 | 630–690, bookings = [] | true | AC4 | |
-| AC5 | an Available request — the bookings after the call equal the bookings before | true, data unchanged | AC5 | |
-| X1 | | | | |
-| X2 | | | | |
+| T01 | 660–720 (touching after) | true | AC4 | The candidate starts at 660, where the 600–660 booking ends, so the intervals only touch at one point and do not overlap. |
+| T02 | 540–570 (starts now) | false | AC1 | Start time 540 equals `now` (540), so the slot is not strictly after the current time. |
+| T03 | 720–720 (zero duration) | false | AC1 | Start and end are both 720, so the interval has zero length and fails `start < end`. |
+| T04 | 750–720 (reversed) | false | AC1 | Start (750) is later than end (720), which is an invalid reversed interval. |
+| T05 | 1380–1441 (past day end) | false | AC1 | End time 1441 goes past the 1440-minute limit of a single day. |
+| T06 | 720–840 (120 minutes) | true | AC2 | Length is 840 − 720 = 120 minutes, which meets the 120-minute cap and is only rejected if strictly over 120. |
+| T07 | 720–841 (121 minutes) | false | AC2 | Length is 841 − 720 = 121 minutes, which exceeds the 120-minute limit by one minute. |
+| T08 | 570–600 (touching before) | true | AC4 | The candidate ends at 600, right where the 600–660 booking starts, so there is no overlap. |
+| T09 | 630–690 (partial overlap) | false | AC4 | The candidate starts at 630 inside 600–660 and runs until 690, overlapping the second half of the existing booking. |
+| T10 | 570–690 (contains booking) | false | AC4 | The candidate starts before 600 and ends after 660, completely enclosing the existing booking. |
+| T11 | 615–645 (inside booking) | false | AC4 | Both 615 and 645 fall inside 600–660, so the candidate lies completely inside the existing booking. |
+| T12 | 600–660 (identical interval) | false | AC4 | The candidate uses the exact same start and end minutes (600–660) as the existing booking. |
+| T13 | 660–720, blocked = true | false | AC3 | Even though 660–720 is free and valid on time, the room is marked `blocked = true`, which blocks any booking. |
+| T14 | 630–690, bookings = [] | true | AC4 | With no existing bookings in the list, 630–690 has no conflict and fits within AC1 and AC2. |
+| AC5 | an Available request — the bookings after the call equal the bookings before | true, data unchanged | AC5 | Checking an allowed slot must read the bookings array without mutating, sorting, or altering its items. |
+| X1 | 1320–1440, bookings = [] (exact end-of-day boundary) | true | AC1 | End time 1440 (24:00) is on the allowed day boundary (`1440` is valid, unlike `1441`), starts after `now` (540), and lasts 120 minutes. |
+| X2 | 620–680, bookings = [{ start: 600, end: 640 }, { start: 660, end: 700 }] (spans two bookings) | false | AC4 | The candidate starts inside the first booking (600–640) and ends inside the second booking (660–700), overlapping two entries at once. |
 
 X1 and X2 are **your own two cases**: a boundary or a state that T01–T14 do not reach. Fill all
 five columns.
