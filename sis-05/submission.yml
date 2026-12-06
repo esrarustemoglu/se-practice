@@ -1,0 +1,51 @@
+schema: 1
+assignment: "sis-05"            # do not edit
+
+student:
+  name: "Rustemoglu Esra Zhibek"
+  student_id: "24B030312"         
+  group: "Monday 16:00"                 
+  github: "esrarustemoglu"
+
+assistant:
+  tool: "Gemini (web)"
+  model: "not displayed"
+
+project:
+  name: "Expense & Budget Calculator"
+  language: "python"
+  origin: "own"
+  baseline_commit: "c7d2de3"
+
+counts:
+  findings: 6
+  risks: 5
+  risks_confirmed: 4
+  exchanges: 3
+
+decision:
+  pattern: "not-warranted"
+  level: 0
+  top_two: [R1, R2]
+  mitigated: [R1, R2]
+  release: "conditional"
+
+checker:
+  pass: 23
+  fail: 0
+  error: 0
+  commit: "9403a22"               
+  known_fails: []
+
+review_findings:
+  - "R1: calculator.py lines 20-40 accepted negative amounts and raised KeyError on GBP; test_R1 failed before the fix - confirmed"
+  - "R2: calculator.py line 74 divided spent by limit when limit=0.0 raising ZeroDivisionError; test_R2 errored before the fix - confirmed"
+  - "R3: storage.py lines 14-19 parse JSON and instantiate Expense without try/except or path traversal checks - confirmed"
+  - "1b: no flake8, ruff, or mypy config exists in project/, keeping Agent-Readiness at Level 0 (3/4 = 75% at Level 1)"
+
+honesty:
+  baseline_unchanged: yes
+  review_was_read_only: yes
+  runs_unedited: yes
+  no_secrets_or_personal_data: yes
+  ai_usage_disclosed: yes
