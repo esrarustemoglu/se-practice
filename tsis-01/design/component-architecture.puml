@@ -1,0 +1,43 @@
+@startuml
+package "Static SPA Bundle (InfinityFree HTTPS)" {
+  [index.html (UTF-8)] --> [main.tsx]
+  [main.tsx] --> [App.tsx]
+  [App.tsx] --> [LanguageContext]
+
+  package "UI Components" {
+    [Navbar (Lang Switcher + Mobile Menu)]
+    [HeroSection (SVG Monogram)]
+    [AboutEducationSection]
+    [SkillsCourseworkSection]
+    [ProjectsSection]
+    [CareerPlansSection]
+    [ContactPrivacySection]
+  }
+
+  package "i18n Translation Layer" {
+    [kk.ts (Kazakh)]
+    [ru.ts (Russian)]
+    [en.ts (English)]
+  }
+
+  [App.tsx] --> [Navbar (Lang Switcher + Mobile Menu)]
+  [App.tsx] --> [HeroSection (SVG Monogram)]
+  [App.tsx] --> [AboutEducationSection]
+  [App.tsx] --> [SkillsCourseworkSection]
+  [App.tsx] --> [ProjectsSection]
+  [App.tsx] --> [CareerPlansSection]
+  [App.tsx] --> [ContactPrivacySection]
+
+  [LanguageContext] --> [kk.ts (Kazakh)]
+  [LanguageContext] --> [ru.ts (Russian)]
+  [LanguageContext] --> [en.ts (English)]
+}
+
+cloud "External Dependencies (Build-Time)" {
+  [lucide-react (ISC)]
+  [Tailwind CSS (MIT)]
+}
+
+[UI Components] ..> [lucide-react (ISC)]
+[UI Components] ..> [Tailwind CSS (MIT)]
+@enduml

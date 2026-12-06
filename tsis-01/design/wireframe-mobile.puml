@@ -1,0 +1,57 @@
+@startsalt
+{
+  {+
+    <b>Esra R.</b> | <b>[ҚАЗ]</b> [РУС] [ENG] | [☰ Menu]
+  }
+  --
+  {+
+    [ Menu Drawer: About | Skills | Projects | Career | Contact ]
+  }
+  ==
+  {+
+    [ Geometric Monogram SVG ]
+    <b>Rustemoglu Esra Zhibek</b>
+    <i>Information Systems @ KBTU</i>
+    [View Projects]
+    [GitHub Profile]
+  }
+  ==
+  {+
+    <b>About & Education</b>
+    * KBTU — Information Systems
+    * Abai Gymnasium
+  }
+  ==
+  {+
+    <b>Skills & Subjects</b>
+    * Frontend: React, Angular, TS, Tailwind
+    * Backend/CLI: Python, Java, Django, SQL
+    * DevOps: Linux, Docker, Git, CI/CD
+  }
+  ==
+  {+
+    <b>Featured Projects</b>
+    {+
+      <b>FitSlot Gym (Web App)</b>
+      Angular, TypeScript, REST API
+    }
+    {+
+      <b>RecipeHub (Web App)</b>
+      Angular, Django REST Framework
+    }
+    {+
+      <b>Student Portal CLI (Terminal)</b>
+      Python / Java CLI Tool
+    }
+  }
+  ==
+  {+
+    <b>Contact & Privacy</b>
+    Name:    "Your Name       "
+    Email:   "you@example.com "
+    Message: "Message...      "
+    [Send Message]
+    <i>Privacy: No trackers or server PII stored.</i>
+  }
+}
+@endsalt

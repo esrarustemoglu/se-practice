@@ -1,0 +1,81 @@
+@startsalt
+{
+  {+
+    <b>Esra Zhibek Rustemoglu</b> | [About] | [Skills] | [Projects] | [Career] | [Contact] | <b>[ҚАЗ]</b> [РУС] [ENG]
+  }
+  ==
+  {+
+    {
+      <b>Rustemoglu Esra Zhibek</b>
+      <i>Information Systems Student @ KBTU</i>
+      Building full-stack web apps and terminal CLI tools.
+      [View Projects]  [GitHub Profile]
+    } | {
+      [  Geometric  ]
+      [  Monogram   ]
+      [   (SVG)     ]
+    }
+  }
+  ==
+  {+
+    <b>About & Education</b>
+    * <b>Kazakh-British Technical University (KBTU)</b> — BSc in Information Systems
+    * <b>Abai Gymnasium</b> — Secondary Education
+    * <b>Interests:</b> Full-stack web development, Linux/DevOps automation, software engineering
+  }
+  ==
+  {+
+    <b>Skills & Completed Subjects</b>
+    {
+      <b>Frontend & Web</b>
+      Angular, React, TypeScript, Tailwind CSS
+    } | {
+      <b>Backend & CLI</b>
+      Python, Java, Django REST, PostgreSQL
+    } | {
+      <b>DevOps & Systems</b>
+      Linux, Docker, Git, CI/CD, Networking
+    }
+  }
+  ==
+  {+
+    <b>Featured Projects</b>
+    {
+      <b>FitSlot Gym (Web App)</b>
+      Full-stack gym booking platform with session
+      scheduling and waiting lists.
+      <i>Stack: Angular, TypeScript, REST API</i>
+    } | {
+      <b>RecipeHub (Web App)</b>
+      Social recipe-sharing platform with auth
+      and category filtering.
+      <i>Stack: Angular, Django REST Framework</i>
+    } | {
+      <b>Student Portal CLI (Terminal)</b>
+      Command-line student portal tool for
+      academic records and course workflows.
+      <i>Stack: Python / Java CLI</i>
+    }
+  }
+  ==
+  {+
+    <b>Future Career Plans</b>
+    Pursuing software engineering and DevOps roles focused on resilient full-stack systems.
+  }
+  ==
+  {+
+    <b>Contact & Privacy Notice</b>
+    {
+      Name:    "Your Name               "
+      Email:   "you@example.com         "
+      Message: "Write your message...   "
+      [Send Message]   [GitHub: github.com/esrarustemoglu]
+    } | {
+      <b>Privacy Statement</b>
+      No cookies, no analytics trackers, and no
+      server-side PII storage. Contact inputs are
+      validated locally in your browser.
+    }
+  }
+}
+@endsalt

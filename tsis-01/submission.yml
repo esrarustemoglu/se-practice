@@ -1,0 +1,52 @@
+schema: 1
+assignment: "tsis-01"
+
+student:
+  name: "Rustemoglu Esra Zhibek"
+  student_id: "24B030312"
+  group: "Monday 16:00"
+  github: "esrarustemoglu"
+
+assistant:
+  tool: "Lovable"
+  model: "not displayed"
+
+site:
+  url: "https://esra-rustemoglu.infinityfreeapp.com"
+  final_commit: "9014e48"
+  release_tag: "tsis-01-release"
+  launch_date: "2026-12-06"
+  languages: [kk, ru, en]
+  authentication: none
+
+counts:
+  functional_requirements: 8
+  nonfunctional_requirements: 7
+  user_stories: 6
+  acceptance_criteria: 6
+  tests: 12
+  tests_passed: 12
+  exchanges: 6
+
+checker:
+  pass: 26
+  fail: 0
+  error: 0
+  commit: "9014e48"
+  known_fails: []
+
+review_findings:
+  - "NFR-06: site/vite.config.ts defaulted to Cloudflare Worker SSR; enabled prerender: { enabled: true } to emit static .output/public/index.html for InfinityFree - accepted"
+  - "NFR-07: site/src/components/ui/ contained 46 unused shadcn files and site/src/routes/__root.tsx had Lovable template metadata; removed dead files and reduced CSS from 80.31 kB to 25.60 kB - accepted"
+  - "NFR-03: site/src/routes/index.tsx needed role='alert', aria-describedby, and aria-pressed on contact errors and language buttons; added accessible attributes - accepted"
+  - "FR-02: site/src/test/portfolio.test.tsx initially asserted 'cli' inside description text; corrected assertion to verify cli.type and cli.tags across kk, ru, and en - corrected"
+  - "FR-08: rejected adding backend PHP mail storage and localStorage tracking to keep the portfolio 100% stateless and zero-cookie - rejected"
+
+honesty:
+  free_plans_only: yes
+  content_truthful: yes
+  no_private_data_published: yes
+  permissions_obtained: yes
+  translations_reviewed: yes
+  runs_unedited: yes
+  ai_usage_disclosed: yes

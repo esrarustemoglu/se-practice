@@ -1,0 +1,28 @@
+@startuml
+actor Visitor
+participant "Browser DOM" as DOM
+participant "App / LanguageProvider" as App
+participant "i18n Dictionaries\n(kk.ts / ru.ts / en.ts)" as I18n
+participant "ContactSection" as Contact
+
+Visitor -> DOM : Open https://esra-rustemoglu.infinityfreeapp.com
+DOM -> App : Mount React SPA (default lang = "en")
+App -> I18n : Load dictionary("en")
+I18n --> App : Return English strings + metadata
+App -> DOM : Render sections & set <html lang="en">
+
+Visitor -> App : Scroll to #projects and click "ҚАЗ"
+App -> I18n : Load dictionary("kk")
+I18n --> App : Return Kazakh strings (UTF-8)
+App -> DOM : Re-render all visible text & set <html lang="kk">
+note right of DOM : Scroll position (#projects) preserved
+
+Visitor -> Contact : Submit form with invalid email
+Contact -> I18n : Read validation.invalidEmail ("kk")
+I18n --> Contact : Return localized error message
+Contact -> DOM : Display inline validation error (no network call)
+
+Visitor -> Contact : Submit valid name, email, message
+Contact -> I18n : Read validation.success ("kk")
+Contact -> DOM : Display localized confirmation state
+@enduml
