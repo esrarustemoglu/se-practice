@@ -14,3 +14,16 @@ Build and maintain a clean, modern, responsive single-page personal portfolio we
    - Target static hosting on InfinityFree (`npm run build` outputs prerendered static files to `.output/public/`).
    - Do NOT add cookies, analytics trackers, third-party CDNs, backend database calls, or personal sensitive data (student ID, phone number, home address, grades, or fabricated awards).
    - Use `lucide-react` icons and custom inline SVG monograms only.
+## Scope
+Single-page responsive personal portfolio (`#hero`, `#about`, `#skills`, `#projects`, `#career`, `#contact`) in Kazakh (`kk`), Russian (`ru`), and English (`en`), deployed statically to InfinityFree. Excludes authentication, backend databases, cookies, and private identifiers.
+
+## Commands
+- `npm install` — install dependencies
+- `npm test` — run Vitest i18n and validation suite
+- `npm run build` — build static prerendered output into `.output/public/`
+
+## Acceptance Criteria
+- Switching `ҚАЗ`, `РУС`, and `ENG` updates all UI copy, metadata, and `<html lang>` in place without reload.
+- `Student Portal CLI` is explicitly described as a terminal CLI tool in all three languages.
+- Contact form validates Name, Email, and Message client-side with localized errors and zero server storage.
+- Layout renders without horizontal overflow from `360px` to `1440px` and contains zero private identifiers.

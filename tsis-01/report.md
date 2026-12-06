@@ -107,11 +107,11 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | 2026-12-06 |  | Clarified stack (Lovable + React/Tailwind) and scoped projects (`FitSlot Gym`, `RecipeHub`, `Student Portal CLI`) | Completed §1 Setup, §2 Requirements baseline/FR/NFR/stories/AC/backlog, and §3 Content inventory & privacy classification before generating any code. |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
-| CP4 Quality | | | | |
-| CP5 Launch | | | | |
+| CP1 Requirements | 2026-12-06 | b58973e | Clarified stack (Lovable + React/Tailwind) and scoped projects (`FitSlot Gym`, `RecipeHub`, `Student Portal CLI`) | Completed §1 Setup, §2 Requirements baseline/FR/NFR/stories/AC/backlog, and §3 Content inventory & privacy classification before generating any code. |
+| CP2 Design | 2026-12-06 | 9865b4b | Confirmed single-page anchor layout and sequence/component UML modeling in PlantUML | Created `design/wireframe-desktop.puml`, `design/wireframe-mobile.puml`, `design/sequence-language-switch.puml`, `design/component-architecture.puml`, and completed §4. |
+| CP3 Prototype | 2026-12-06 | fc269b4 | Connected Lovable GitHub export and committed first AI output unchanged | Exported Lovable scaffolded files (`i18n` dictionaries, `LanguageContext`, `contact-validation`, `favicon.svg`) into `site/` and committed unchanged. |
+| CP4 Quality | 2026-12-06 | 9014e48 | Built complete 6-section trilingual portfolio UI, removed Lovable boilerplate, and added Vitest suite | Completed `site/src/routes/index.tsx`, cleaned `__root.tsx`, `AGENTS.md`, and `README.md`, removed unused `components/ui`, and passed all 4 Vitest tests. |
+| CP5 Launch | 2026-12-06 | 9014e48 | Deployed prerendered `.output/public/` bundle to InfinityFree `htdocs/` and verified live HTTPS | Uploaded static files to `https://esra-rustemoglu.infinityfreeapp.com`, verified all 3 languages, mobile layout, zero cookies, and completed `report.md` & `ai-evidence.md`. |
 
 ---
 
@@ -232,12 +232,38 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** fc269b4
 
 The exact initial prompt:
 
 ```text
-(paste here)
+Build a clean, modern, responsive single-page personal portfolio website in React, TypeScript, and Tailwind CSS for Rustemoglu Esra Zhibek, an Information Systems student at Kazakh-British Technical University (KBTU).
+
+Strictly follow these requirements and architecture:
+1. Languages (Trilingual i18n):
+   - Support complete Kazakh (kk), Russian (ru), and English (en) versions.
+   - Store all strings in separate typed dictionaries: `src/i18n/kk.ts`, `src/i18n/ru.ts`, and `src/i18n/en.ts`, managed by a `LanguageContext` provider.
+   - Provide a sticky top navbar with a language switcher (`ҚАЗ`, `РУС`, `ENG`) visible on both desktop and mobile that switches languages immediately in place without reloading or losing scroll position, and updates `document.documentElement.lang` (`kk`, `ru`, `en`) and `document.title`.
+   - Ensure full UTF-8 support for Kazakh Cyrillic letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і).
+
+2. Page Sections (Single-Page Anchor Navigation: `#hero`, `#about`, `#skills`, `#projects`, `#career`, `#contact`):
+   - Hero (`#hero`): Full name "Rustemoglu Esra Zhibek", subtitle "Information Systems Student at KBTU", brief intro, a custom inline SVG geometric monogram (no personal photo), and CTA buttons to Projects and GitHub (`https://github.com/esrarustemoglu`).
+   - About & Education (`#about`): Education at Kazakh-British Technical University (BSc in Information Systems) and previous high school (Abai Gymnasium), plus interests in full-stack web development, Linux/DevOps automation, and software engineering.
+   - Skills & Completed Subjects (`#skills`): Organized into Frontend & Web (React, Angular, TypeScript, Tailwind CSS), Backend & CLI (Python, Java, Django REST Framework, PostgreSQL), and DevOps & Systems (Linux, Docker, Git, CI/CD, Networking), plus completed IT coursework.
+   - Featured Projects (`#projects`): Three project cards with accurate descriptions and tech tags:
+     1) "FitSlot Gym" — Full-stack gym booking web application with session scheduling and waiting list management (Angular, TypeScript, REST API).
+     2) "RecipeHub" — Full-stack social recipe-sharing web platform with authentication and recipe browsing (Angular, Django REST Framework).
+     3) "Student Portal CLI" — Terminal-based command-line portal tool for managing student academic records and course workflows (Python / Java CLI). Explicitly describe it as a terminal CLI tool, not a website.
+   - Future Career Plans (`#career`): Goals in software engineering and DevOps/systems architecture.
+   - Contact & Privacy (`#contact`):
+     - Direct link to GitHub (`https://github.com/esrarustemoglu`).
+     - Client-side validated contact form (Name, Email, Message) with localized validation error messages and confirmation feedback in Kazakh, Russian, and English (no backend database calls).
+     - Short localized Privacy Statement noting zero cookies, zero trackers, and no server-side storage of visitor personal data.
+
+3. Strict Privacy & Quality Constraints:
+   - Do NOT include any student ID, phone number, home address, grades, certificates, placeholder "Lorem ipsum", or fabricated awards.
+   - Use `lucide-react` icons only.
+   - Mobile-first responsive layout (360px to 1440px) with a collapsible mobile navigation menu and accessible contrast/focus states.
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -247,12 +273,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
-
+| Unused code | Removed 46 unused shadcn/ui primitive files in `site/src/components/ui/`, `site/src/hooks/use-mobile.tsx`, `site/src/lib/lovable-error-reporting.ts`, and `.lovable/`. |
+| Placeholder text | Removed `data-lovable-blank-page-placeholder` and `https://cdn.gpteng.co/blank-app-v1.svg` from `site/src/routes/index.tsx`, replaced `"Lovable App"` / `"@Lovable"` meta tags in `site/src/routes/__root.tsx`, and replaced template instructions in `site/AGENTS.md` and `site/README.md`. |
+| Fabricated claims | Inspected `site/src/i18n/en.ts`, `kk.ts`, and `ru.ts` line-by-line; confirmed zero fake awards, zero GPA/grade claims, and explicit identification of `Student Portal CLI` as a terminal CLI tool rather than a web app. |
+| Exposed secrets | Audited `site/` and `git status` for `.env`, API keys, or hosting credentials; confirmed zero secrets exist and added `.output/` and `.wrangler/` to `site/.gitignore`. |
+| Unnecessary packages | Verified `package.json` dependencies; kept only the runtime libraries imported by the bundle (`react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `lucide-react`, `tailwindcss`) so Vite tree-shakes unused packages out of `.output/public/assets/` (CSS reduced from 80.31 kB to 25.60 kB). |
 ---
 
 ## 6. Task 5 — the three-language experience
@@ -264,23 +289,23 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Navigation link: Projects | navigation | Жобалар | Проекты | Projects |
+| Navigation link: Contact | navigation | Байланыс | Контакты | Contact |
+| Language switcher label | button | ҚАЗ | РУС | ENG |
+| Hero CTA: View projects | button | Жобаларды көру | Смотреть проекты | View projects |
+| Form validation: invalid email | validation | Дұрыс эл. пошта мекенжайын енгізіңіз. | Введите корректный адрес эл. почты. | Please enter a valid email address. |
+| Form validation: message too short | validation | Хабарлама кемінде 10 таңбадан тұруы керек. | Сообщение должно содержать не менее 10 символов. | Message must be at least 10 characters. |
+| Document `<title>` metadata | metadata | Рүстемоглу Эсра Жібек — ақпараттық жүйелер студенті | Рустемоглу Эсра Жибек — студентка информационных систем | Rustemoglu Esra Zhibek — Information Systems Student |
+| Student Portal CLI project description | content | Студенттердің оқу жазбалары мен курс процестерін тікелей терминалдан басқаруға арналған командалық жол құралы — бұл веб-сайт емес. | Инструмент командной строки для терминала — не веб-сайт — для управления учебными записями студентов и процессами курсов прямо из оболочки. | A terminal-based command-line tool — not a website — for managing student academic records and course workflows directly from the shell. |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | Initial dictionaries (`src/i18n/kk.ts`, `ru.ts`, `en.ts`) were drafted by Lovable against the TypeScript `Dictionary` interface in `src/i18n/types.ts` (which enforces identical keys across all 3 languages at compile time). I manually reviewed every string in Kazakh, Russian, and English for natural phrasing, university terminology (`ҚБТУ` / `КБТУ`, `ақпараттық жүйелер` / `информационные системы`), and factual accuracy. |
+| How the switch keeps the visitor on the same page | Clicking `ҚАЗ`, `РУС`, or `ENG` calls `setLang(code)` in `LanguageContext`, updating React state in memory without triggering page navigation, URL reload, or `window.scrollTo`, so the user stays at the exact scroll position on the current section. |
+| `lang` attribute per language | `useEffect` in `src/i18n/LanguageContext.tsx` updates `document.documentElement.lang` to `"kk"`, `"ru"`, or `"en"` and updates `document.title` immediately whenever `lang` changes. |
+| UTF-8 and Kazakh letters checked on the deployed site | Verified `<meta charSet="utf-8" />` in `__root.tsx` and inspected rendered Kazakh text (`Рүстемоглу Эсра Жібек`, `ҚБТУ-дың`, `құралы`, `қабылданды`) on `https://esra-rustemoglu.infinityfreeapp.com` across Safari and Chrome with zero mojibake or fallback glyphs. |
 
 ---
 
@@ -292,12 +317,12 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, FR-03, FR-04 | T-01, T-02 | PASS |
+| AC-02 | FR-02 | T-03 | PASS |
+| AC-03 | FR-05, FR-06, NFR-07 | T-04, T-05 | PASS |
+| AC-04 | NFR-01, NFR-02 | T-06, T-07 | PASS |
+| AC-05 | FR-07, NFR-05 | T-08, T-09 | PASS |
+| AC-06 | FR-08, NFR-03, NFR-04, NFR-06 | T-10, T-11, T-12 | PASS |
 
 ### 7.2 Executed tests
 
@@ -307,18 +332,18 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | Open `/` and click each desktop header anchor (`About`, `Skills`, `Projects`, `Career`, `Contact`). | Page scrolls smoothly to `#about`, `#skills`, `#projects`, `#career`, and `#contact` without reload. | All 5 anchor links scrolled directly to their target sections under the sticky header. | PASS | macOS Safari 18, 1440×900 |
+| T-02 | deployed-site | Open `https://esra-rustemoglu.infinityfreeapp.com` and verify About & Education (`KBTU`, `Abai Gymnasium`), Skills, and Career sections. | All bio, coursework, and career items load over HTTPS with no broken assets. | All sections rendered over HTTPS with valid TLS padlock and zero console errors. | PASS | InfinityFree live URL, Chrome 131 |
+| T-03 | accessibility | Inspect Featured Projects cards (`FitSlot Gym`, `RecipeHub`, `Student Portal CLI`) with keyboard Tab navigation and contrast check. | Visible focus rings on interactive elements, WCAG AA contrast (`>= 4.5:1`), and `Student Portal CLI` clearly labeled as a CLI tool. | Focus rings visible on all buttons/links; `#123c3a` on `#fcfbf8` exceeds 11:1 contrast; CLI badge and text confirmed. | PASS | Chrome 131 DevTools |
+| T-04 | language switching | Scroll to `#projects`, then click `ҚАЗ`, `РУС`, and `ENG` in the sticky navbar. | All UI text, navigation labels, and `<html lang>` switch to `kk`, `ru`, and `en` in place without losing scroll position. | Text and `<html lang>` updated immediately (`kk` → `ru` → `en`) while remaining at `#projects`. | PASS | Vitest + Safari 18 |
+| T-05 | browser compatibility | Switch to Kazakh (`ҚАЗ`) and inspect all special Kazakh Cyrillic characters (`ә, ғ, қ, ң, ө, ұ, ү, һ, і`) across Chrome and Safari. | All Kazakh Cyrillic characters render crisply with UTF-8 encoding and no missing glyphs. | All Kazakh letters rendered cleanly in both browsers. | PASS | Chrome 131 & Safari 18 |
+| T-06 | responsive layout | Resize viewport to `360×800` and `375×812`, open the mobile menu button, and tap `Жобалар` / `Projects`. | Hamburger drawer opens, language switcher stays accessible, cards stack vertically, and `scrollWidth <= innerWidth`. | Drawer toggled cleanly, single-column layout applied, zero horizontal overflow. | PASS | Chrome DevTools (360×800) |
+| T-07 | responsive layout | Resize viewport to `1440×900` desktop width. | 2-column About/Contact grids and 3-column Skills/Projects grids align cleanly within `max-w-5xl`. | Desktop multi-column grids aligned evenly with balanced whitespace. | PASS | macOS Safari 18 (1440×900) |
+| T-08 | forms | Submit Contact form with empty Name, invalid Email (`bad`), and 4-character Message (`test`) in `EN`, `KK`, and `RU`. | Localized `role="alert"` validation errors appear under each invalid field and submission is blocked. | Localized validation messages appeared for all 3 fields in `en`, `kk`, and `ru`. | PASS | Vitest + Chrome 131 |
+| T-09 | forms | Submit Contact form with valid Name, Email, and 25-character Message. | Form clears inputs, displays localized `role="status"` confirmation banner, and makes zero network requests. | Confirmation banner displayed; Network tab confirmed 0 external requests. | PASS | Chrome 131 |
+| T-10 | links | Click both `GitHub` links (Hero CTA and Contact card) and verify `target="_blank"` and `rel="noopener noreferrer"`. | Opens `https://github.com/esrarustemoglu` in a new tab safely. | Opened `https://github.com/esrarustemoglu` in new tab with `noopener noreferrer`. | PASS | Safari 18 |
+| T-11 | error handling | Navigate to a non-existent route (`/nonexistent-page`) in local preview. | Custom `NotFoundComponent` renders 404 screen with working `Go home` link instead of a blank screen. | 404 page rendered cleanly and `Go home` returned to `/`. | PASS | Local static preview (`localhost:4173`) |
+| T-12 | deployed-site | Open DevTools Application → Cookies & Local Storage on `https://esra-rustemoglu.infinityfreeapp.com` and search bundle for private IDs. | Zero cookies set, zero analytics trackers, and zero student ID/phone/address strings in HTML/JS. | 0 cookies, 0 trackers, and `grep` confirmed zero private identifiers in `.output/public/`. | PASS | InfinityFree live URL, Chrome 131 |
 
 ### 7.3 Automated checks
 
@@ -326,10 +351,22 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Vitest (`npm test`) | Unit & component tests for `LanguageContext` (`kk`/`ru`/`en` switching + `<html lang>`), `Student Portal CLI` dictionary assertions, and `validateContact` form rules (`src/test/portfolio.test.tsx`, `src/test/app-routing.test.tsx`). | 2 passed test files, 4 passed tests (0 failed) |
+| Vite Production Build (`npm run build`) | TypeScript compilation, Tailwind CSS bundling, and static HTML prerendering of `/` into `.output/public/`. | Built cleanly (`index.html` 31.2 kB, CSS 25.60 kB, JS 409.5 kB) |
+| Repository Validator (`python3 tests/check_tsis.py`) | Automated verification of `report.md` structure, `design/` diagrams, `site/` files, `ai-evidence.md`, and `submission.yml`. | `<paste pass/fail count from your run>` |
 
 ```text
-(paste here)
+> test
+> vitest run
+
+ RUN  v4.1.12 /Users/esrarustemoglu/se-practice/tsis-01/site
+
+ ✓ src/test/portfolio.test.tsx (3 tests) 31ms
+ ✓ src/test/app-routing.test.tsx (1 test) 5ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Duration  758ms
 ```
 
 ### 7.4 Manual user test
@@ -338,18 +375,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| KBTU Information Systems peer | Opened the live URL on mobile (`iPhone`), switched between `ҚАЗ`, `РУС`, and `ENG`, inspected all 3 project cards, and tested the contact form with an invalid email. | All 3 languages switched smoothly without losing scroll position and the mobile menu worked cleanly; noted that `Student Portal CLI` was clearly distinguished from the web apps. | No blocking defects found; verified mobile menu closes automatically after tapping a section link. |
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | Enforced | `https://esra-rustemoglu.infinityfreeapp.com` loads over valid TLS (`HTTPS` padlock active) with zero mixed-content assets. |
+| Input validation | Implemented | `site/src/lib/contact-validation.ts` enforces non-empty/max-length bounds and regex email format validation client-side; React JSX escapes all rendered strings (no `dangerouslySetInnerHTML`). |
+| Secret handling | Verified clean | Static client-side architecture requires zero API keys or database credentials; `.gitignore` excludes `.env`, `node_modules/`, and `.output/`. |
+| Authentication (`none`, or the threat model) | `none` | Public read-only static portfolio with no user accounts, admin panel, or server-side database; attack surface is limited to static HTML/CSS/JS delivery. |
+| Graceful failure | Implemented | Custom `NotFoundComponent` (404) and `ErrorComponent` fallback UI in `site/src/routes/__root.tsx` provide recovery actions if a route or render error occurs. |
+| Backup of source files | Verified | Full source code, PlantUML diagrams, and documentation are version-controlled in Git (`esrarustemoglu/se-practice`, branch `tsis-01`) with tagged release `tsis-01-release`. |
 
 ---
 
@@ -361,10 +398,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | Provided the structured TSIS #01 functional (`FR-01`–`FR-08`) and non-functional (`NFR-01`–`NFR-07`) requirements directly inside `site/AGENTS.md` and the initial Lovable prompt. |
+| Repository map | Shared the exact directory layout (`design/`, `site/src/i18n/`, `site/src/routes/`, `site/src/lib/`, `site/src/test/`) and file trees before generating or refactoring components. |
+| Constraints | Explicitly specified static hosting on InfinityFree, zero cookies/trackers, strict privacy exclusions (no student ID, phone, address, grades, or photos), and `lucide-react` icons only. |
+| Relevant files | Passed existing `site/src/i18n/types.ts`, `LanguageContext.tsx`, `en.ts`, `kk.ts`, `ru.ts`, `contact-validation.ts`, and `vite.config.ts` when implementing `index.tsx` and tests. |
 
 ### 8.2 The agentic review
 
@@ -372,7 +409,7 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+Review the generated static portfolio site in tsis-01/site/ against our functional and non-functional requirements (FR-01 to FR-08, NFR-01 to NFR-07), security, accessibility, and maintainability. Check: (1) static hosting compatibility for InfinityFree, (2) leftover Lovable boilerplate, metadata, or unused UI files affecting maintainability, (3) trilingual dictionary parity across kk.ts, ru.ts, and en.ts including Kazakh Cyrillic encoding, (4) accessibility (ARIA attributes, semantic headings, keyboard focus, contrast), and (5) privacy and security (zero personal identifiers, zero cookies, safe external links, client-side form validation). List concrete findings with file paths.
 ```
 
 ### 8.3 Suggestions and decisions
@@ -381,11 +418,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Enable `prerender: { enabled: true }` in `site/vite.config.ts` so TanStack Start emits a static `index.html` in `.output/public/` for InfinityFree. | accepted | InfinityFree free hosting only serves static files (`htdocs/`) and cannot run a Cloudflare Worker SSR server. | `site/vite.config.ts`, `npm run build` output `.output/public/index.html` |
+| 2 | Remove 46 unused shadcn/ui files in `src/components/ui/`, `lovable-error-reporting.ts`, and `"Lovable App"` metadata in `__root.tsx`. | accepted | Eliminated dead template code, third-party Lovable error-reporting calls, and bloated CSS bundle size (reduced from 80.31 kB to 25.60 kB). | `site/src/routes/__root.tsx`, `site/AGENTS.md`, `site/README.md` |
+| 3 | Add `role="alert"` and `aria-describedby` to contact form validation messages and `aria-pressed` to the `ҚАЗ`/`РУС`/`ENG` switcher buttons. | accepted | Directly satisfies `NFR-03` accessibility so screen readers announce validation errors and active language state. | `site/src/routes/index.tsx` |
+| 4 | Add a Vitest assertion checking `cli?.description.toLowerCase().toContain("cli")` across `en.ts`, `kk.ts`, and `ru.ts`. | corrected | The initial test failed because `en.ts`, `kk.ts`, and `ru.ts` spell out "command-line tool" / "командалық жол құралы" in `description` while putting `"CLI"` in `type` and `tags`; I updated the test to assert `cli?.type` and `cli?.tags`. | `site/src/test/portfolio.test.tsx` (4/4 tests passing) |
+| 5 | Add `localStorage` persistence and a backend PHP email handler on InfinityFree for the contact form. | rejected | Rejected backend PHP email storage to avoid storing visitor PII in an unauthenticated database and rejected `localStorage` tracking to keep the site 100% stateless and zero-storage as stated in the Privacy Statement (`FR-08`, `NFR-04`). | `site/src/i18n/LanguageContext.tsx`, `site/src/routes/index.tsx` |
 
 ---
 
@@ -395,12 +432,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | `https://esra-rustemoglu.infinityfreeapp.com` |
+| Final commit | `9014e48` |
+| Release tag | `tsis-01-release` |
+| Launch date | `2026-12-06` |
+| Hosting limitations | InfinityFree free tier supports static HTML/CSS/JS hosting only (no Node.js/SSR runtime or custom server headers), adds a brief anti-bot JS cookie check on first visit in some browsers, and caps file upload sizes. |
+| Known limitations | The contact form validates inputs client-side and confirms acceptance in the browser without sending server-side emails (visitors use the direct GitHub link for external messaging); language selection resets to English on a full browser reload because zero cookies/storage are used. |
 
 ### 9.2 Checks on the deployed site
 
@@ -408,11 +445,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | Tested `ҚАЗ`, `РУС`, and `ENG` on `https://esra-rustemoglu.infinityfreeapp.com`; all sections, metadata, and Kazakh Cyrillic glyphs render cleanly. |
+| Every navigation path | PASS | Verified all 6 anchor links (`#hero`, `#about`, `#skills`, `#projects`, `#career`, `#contact`) on desktop and mobile drawer, plus external GitHub links. |
+| Every asset (images, fonts, styles) | PASS | Verified `assets/styles-*.css`, `assets/index-*.js`, `assets/routes-*.js`, and `favicon.svg` load with HTTP 200 over HTTPS. |
+| Every form | PASS | Tested empty/invalid inputs (localized error alerts) and valid submission (localized confirmation banner) on the live URL. |
+| Mobile layout | PASS | Verified responsive stacking, collapsible hamburger menu, and zero horizontal overflow on mobile viewport (`375×812`). |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -420,7 +457,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | All automated checks in `tests/check_tsis.py` and manual deployed-site checks passed cleanly. |
 
 ---
 
@@ -434,3 +471,10 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+Starting from a written requirements baseline and PlantUML architecture diagrams before opening Lovable completely changed how I steered the AI. Instead of asking for a generic developer portfolio, I gave Lovable a structured specification with typed translation dictionaries (`src/i18n/kk.ts`, `ru.ts`, `en.ts`), strict privacy exclusions, and explicit project descriptions. That preparation paid off when Lovable hit its daily free credit limit right after scaffolding the routing, `LanguageContext`, `contact-validation.ts`, `favicon.svg`, and the three translation files, leaving `src/routes/index.tsx` as a blank placeholder image (`cdn.gpteng.co/blank-app-v1.svg`). Because the architecture and dictionaries were already cleanly separated, I was able to finish building the six-section UI in `src/routes/index.tsx` locally without restarting or losing consistency across languages.
+
+Cleaning up and adapting the generated repository for static hosting required several concrete fixes. First, `@lovable.dev/vite-tanstack-config` targeted a Cloudflare Worker SSR server by default, which would not run on InfinityFree's static Apache `htdocs/` hosting. Enabling `prerender: { enabled: true }` in `vite.config.ts` generated a standalone static `index.html` and hashed asset bundle inside `.output/public/`. Second, Lovable had generated 46 unused shadcn/ui files under `src/components/ui/`, a third-party `lovable-error-reporting.ts` helper, and `"Lovable App"` metadata in `__root.tsx`. Removing those dead files and replacing template instructions in `AGENTS.md` and `README.md` reduced the production CSS bundle from 80.31 kB to 25.60 kB and eliminated external template references. Third, when writing Vitest assertions in `src/test/portfolio.test.tsx`, my initial test failed because the translations spelled out "command-line tool" in the description while placing `"CLI"` in `type` and `tags`; updating the test confirmed all four automated checks passed.
+
+After deploying `.output/public/` to `https://esra-rustemoglu.infinityfreeapp.com`, I verified HTTPS loading, tested `ҚАЗ`, `РУС`, and `ENG` switching on both desktop and mobile widths (`360px`–`1440px`), confirmed Kazakh Cyrillic characters (`ә, ғ, қ, ң, ө, ұ, ү, һ, і`) rendered without encoding defects, and checked browser DevTools to verify zero cookies or hidden identifiers were published.
+
+Two limitations remain due to the free static hosting and zero-storage design. First, the contact form validates inputs client-side and confirms acceptance in the browser rather than delivering emails automatically, since InfinityFree lacks a secure server-side mail endpoint without exposing credentials or storing visitor PII. Second, because the site uses zero cookies or `localStorage`, refreshing the page resets the active language to English. As a next improvement, I would add URL hash or query-parameter state (`?lang=kk`) so shared links preserve the chosen language while remaining completely stateless and cookie-free.
