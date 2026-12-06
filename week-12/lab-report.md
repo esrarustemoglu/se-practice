@@ -95,14 +95,17 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/project/src/utils/validation.ts` (`parseTimeToMinutes`, `validateBookingInputs`) | Parses `HH:MM` strings into minutes from midnight and enforces rules 1–3 (`invalid_time`, `past_time`, `too_long`) before availability checks run. |
+| Availability calculation | `app/project/src/utils/availability.ts` (`checkAvailability`) | Evaluates rules 1–6 in exact priority order (`invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available`) as a pure function without mutating `bookings`. |
+| UI display | `app/project/src/App.tsx` (`App`) | Renders the four inputs (`start`, `durationMinutes`, `roomBlocked`, `now`), displays `isAvailable`, `reasonCode`, and `message` in a live status banner, and lists fixed bookings `B1` and `B2` read-only. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app/project
+npm install
+npm run dev      # starts local dev server at http://localhost:5173
+npx vitest run   # runs automated unit tests T1–T8 in src/utils/availability.test.ts
 ```
 
 ### 4.3 The implementation prompt and the answer
@@ -111,14 +114,35 @@ What you sent, exactly (the deck's prompt with `[environment]` replaced, and the
 it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my React + TypeScript + Vite project (`week-12/app/project`). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+Contract (§3):
+- Fixed data: Room A-101 (fictional), Bookings: B1 10:00-11:00 and B2 14:00-15:00, Current time: 09:00 default input, Room status: blocked = no unless yes.
+- Inputs: start (HH:MM), durationMinutes (whole number), roomBlocked (yes / no), now (HH:MM, 09:00 in tests), bookings (fixed list, unchanged).
+- Outputs: isAvailable (true / false), reasonCode (invalid_time | past_time | too_long | room_blocked | overlap | available), message (clear sentence).
+- Rules in exact order:
+  1. duration is not a whole number, or <= 0, or end > 24:00 (or invalid HH:MM) -> invalid_time
+  2. start <= now -> past_time
+  3. duration > 120 -> too_long
+  4. roomBlocked === "yes" -> room_blocked
+  5. overlaps booking (start < booking.end && end > booking.start; touching endpoints allowed) -> overlap
+  6. otherwise -> available
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+1. `src/types.ts` — Shared contract types (`Booking`, `RoomBlocked`, `ReasonCode`, `AvailabilityInput`, `AvailabilityResult`).
+2. `src/utils/validation.ts` — Input parsing and validation (`parseTimeToMinutes`, `validateBookingInputs`, handling rules 1–3: `invalid_time`, `past_time`, `too_long`).
+3. `src/utils/availability.ts` — Pure deterministic availability rule engine (`checkAvailability`, evaluating rules 1–6 in exact priority order without mutating `bookings`).
+4. `src/data.ts` & `src/App.tsx` — Fixed Room A-101 data (`B1 10:00–11:00`, `B2 14:00–15:00`) and responsive UI display (`start`, `durationMinutes`, `roomBlocked`, `now` inputs + `isAvailable`, `reasonCode`, `message` outputs).
+5. `src/utils/availability.test.ts` — Automated Vitest suite covering T1–T8 plus edge cases.
+
+Known Limitations:
+- In-memory state only: `FIXED_BOOKINGS` is held as a static in-memory array (`src/data.ts`) with no backend persistence, authentication, or multi-room selection, matching the single-room contract in README §3.1.
+- Manual `now` clock: `now` defaults to `"09:00"` as an editable input rather than reading the live system clock so that T1–T8 remain deterministic regardless of when the page is opened.
+- Same-day window (`00:00`–`24:00`): Intervals extending past `24:00` (`1440` minutes) are rejected with `invalid_time` rather than rolling into the next calendar day.
 ```
 
 ### 4.4 Every changed file, decided
@@ -127,8 +151,12 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/project/src/types.ts` | Replaced multi-room `end`-time interfaces with contract types (`RoomBlocked`, `ReasonCode`, `AvailabilityInput`, `AvailabilityResult`). | `accept` | Matches every field name and all six `reasonCode` values in §3.2–§3.3 verbatim. |
+| `app/project/src/data.ts` | Replaced 5 sample rooms with frozen `ROOM_NAME = "Room A-101"` and `FIXED_BOOKINGS` (`B1 10:00-11:00`, `B2 14:00-15:00`). | `accept` | Implements the exact fixed fictional data of §3.1 (`B1` and `B2`) without adding extra rooms. |
+| `app/project/src/utils/validation.ts` | Created a dedicated validation module (`parseTimeToMinutes`, `formatMinutesToTime`, `validateBookingInputs`) for rules 1–3. | `accept` | Cleanly separates input parsing and boundary validation (`invalid_time`, `past_time`, `too_long`) from rule evaluation and UI. |
+| `app/project/src/utils/availability.ts` | Updated `checkAvailability` to take `start` + `durationMinutes` and evaluate rules 1–6 in contract order without mutating `bookings`. | `accept` | Enforces exact rule priority, allows touching intervals (`13:00` + `60` min), and keeps `bookings` read-only. |
+| `app/project/src/App.tsx` | Replaced room selector and `endTime` input with `start`, `durationMinutes`, `roomBlocked`, and `now` controls plus `isAvailable`, `reasonCode`, and `message` display. | `accept` | Exposes all four contract inputs and all three contract outputs on a single responsive card while keeping `B1` and `B2` read-only. |
+| `app/project/src/utils/availability.test.ts` | Added a new Vitest suite covering cases `T1` through `T8`. | `accept` | Baseline had no test files (`No test files found`); adding automated tests verifies all eight contract cases directly. |
 
 ### 4.5 Desktop and narrow screens
 
