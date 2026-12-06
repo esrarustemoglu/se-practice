@@ -173,29 +173,38 @@ Visitors can reach me through two safe channels in the Contact section:
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/ (Single-Page Portfolio — [https://esra-rustemoglu.infinityfreeapp.com](https://esra-rustemoglu.infinityfreeapp.com))
+├── #hero         — Name, KBTU Information Systems tagline, geometric monogram SVG, quick CTAs
+├── #about        — Education (KBTU Information Systems, Abai Gymnasium) & personal interests
+├── #skills       — Technical stack (Frontend, Backend/CLI, DevOps/Linux) & completed IT subjects
+├── #projects     — Featured engineering projects:
+│                   ├── FitSlot Gym (Full-Stack Web Application)
+│                   ├── RecipeHub (Full-Stack Web Application)
+│                   └── Student Portal CLI (Terminal Command-Line Tool)
+├── #career       — Future study and software/DevOps engineering career goals
+└── #contact      — Validated contact form, GitHub profile link, and trilingual Privacy Notice
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | design/wireframe-desktop.puml |
+| Mobile | design/wireframe-mobile.puml |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence | design/sequence-language-switch.puml |
+| Structure | component  | design/component-architecture.puml|
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Single-page React + TypeScript application organized into modular section components (`Navbar`, `HeroSection`, `AboutEducationSection`, `SkillsCourseworkSection`, `ProjectsSection`, `CareerPlansSection`, `ContactPrivacySection`) wrapped by a central `LanguageContext` provider. |
+| Navigation | Sticky top navigation bar with smooth-scroll anchor links (`#about`, `#skills`, `#projects`, `#career`, `#contact`) on desktop and a collapsible hamburger drawer on mobile (`< 768 px`), keeping the language switcher visible at all widths. |
+| Language switching | React Context (`LanguageContext`) holds active language state (`kk`, `ru`, `en`), reads typed translation dictionaries (`src/i18n/kk.ts`, `ru.ts`, `en.ts`), synchronizes `document.documentElement.lang` and `document.title` via `useEffect`, and updates text in place without reloading or changing scroll position. |
+| Storage | Stateless client-side architecture with zero backend database. Translation dictionaries are bundled statically into `dist/`, active language preference optionally persists in `localStorage` (with safe fallback if blocked), and contact form submissions validate locally without storing PII on the server. |
 
 ### 4.4 Design decisions
 
@@ -203,8 +212,8 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | Single-page section architecture with in-place React Context i18n dictionaries (`kk.ts`, `ru.ts`, `en.ts`) | Separate HTML files per page and per language (`index-kk.html`, `index-ru.html`, `index-en.html`) | Requires a Vite static build step before uploading to InfinityFree, but eliminates duplicated HTML markup, guarantees instant language switching without losing scroll position, and keeps all 3 translations structurally synchronized. |
+| 2 | Client-side validated contact form + direct GitHub link without backend form storage | Custom PHP mailer script on InfinityFree storing submissions in MySQL | Visitors do not get automatic server-side email delivery without opening their mail client or copying details, but it eliminates spam/injection attack surface, avoids storing visitor PII in an unauthenticated database, and stays within static HTTPS constraints. |
 
 ### 4.5 Reused components
 
@@ -213,8 +222,10 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
-
+| React & React DOM (`react`, `react-dom`) | Core component rendering and state management across `site/src/` | MIT License |
+| Tailwind CSS (`tailwindcss`) | Responsive layout grid, spacing, typography, and mobile breakpoints | MIT License |
+| Lucide React (`lucide-react`) | UI icons (language globe, terminal badge, external link, mobile menu) | ISC License |
+| Google Fonts (`Inter` & `JetBrains Mono` with Cyrillic/Cyrillic-Extended subsets) | Clean rendering of Latin, Russian Cyrillic, and Kazakh Cyrillic (`ә, ғ, қ, ң, ө, ұ, ү, һ, і`) | SIL Open Font License (OFL 1.1) |
 ---
 
 ## 5. Task 4 — vibe-coded implementation
