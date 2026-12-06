@@ -69,9 +69,11 @@ class ExpenseCalculator:
         totals = self.category_totals(month_prefix=month_prefix)
         report: Dict[str, Dict[str, float]] = {}
         for category, limit in self.monthly_budgets.items():
+            if limit < 0:
+                raise ValueError(f"Budget limit cannot be negative: {limit}")
             spent = totals.get(category.lower(), 0.0)
             remaining = round(limit - spent, 2)
-            utilization = round((spent / limit) * 100, 1)
+            utilization = 0.0 if limit == 0 else round((spent / limit) * 100, 1)
             report[category] = {
                 "limit": limit,
                 "spent": spent,
