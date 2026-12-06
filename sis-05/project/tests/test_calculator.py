@@ -16,6 +16,13 @@ class TestExpenseCalculator(unittest.TestCase):
         self.assertEqual(status["food"]["remaining"], 8500.0)
         self.assertEqual(status["food"]["utilization_pct"], 15.0)
 
+    def test_R1_rejects_invalid_amount_and_currency(self) -> None:
+        calc = ExpenseCalculator()
+        with self.assertRaises(ValueError):
+            calc.add_expense("Invalid negative", -500.0, "KZT", "food", "2026-12-05")
+        with self.assertRaises(ValueError):
+            calc.add_expense("Unsupported currency", 100.0, "GBP", "food", "2026-12-05")
+
 
 if __name__ == "__main__":
     unittest.main()

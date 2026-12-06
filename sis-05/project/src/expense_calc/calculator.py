@@ -1,7 +1,7 @@
+import math
 from typing import List, Dict, Optional
 from .models import Expense
 
-# Static conversion rates to KZT
 RATES_TO_KZT: Dict[str, float] = {
     "KZT": 1.0,
     "USD": 495.0,
@@ -23,11 +23,17 @@ class ExpenseCalculator:
         category: str = "general",
         date: str = "2026-12-01",
     ) -> Expense:
+        if not math.isfinite(amount) or amount <= 0:
+            raise ValueError("Expense amount must be a positive finite number.")
+        normalized_currency = currency.upper().strip()
+        if normalized_currency not in RATES_TO_KZT:
+            raise ValueError(f"Unsupported currency: {currency}")
+
         expense = Expense(
             id=self._next_id,
             title=title.strip(),
             amount=amount,
-            currency=currency.upper(),
+            currency=normalized_currency,
             category=category.lower().strip(),
             date=date,
         )
@@ -36,7 +42,10 @@ class ExpenseCalculator:
         return expense
 
     def to_base_currency(self, amount: float, currency: str) -> float:
-        rate = RATES_TO_KZT[currency.upper()]
+        normalized_currency = currency.upper().strip()
+        if normalized_currency not in RATES_TO_KZT:
+            raise ValueError(f"Unsupported currency: {currency}")
+        rate = RATES_TO_KZT[normalized_currency]
         return round(amount * rate, 2)
 
     def total_spent(self, month_prefix: Optional[str] = None) -> float:
